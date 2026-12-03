@@ -1,0 +1,291 @@
+/* Flush restyle layer (dense / flush / square / hairline), loaded after style.css.
+   Same purple palette; only shape, rules and type change. */
+@font-face {
+  font-family: "Open Sans Condensed"; font-style: normal; font-display: swap;
+  font-weight: 300 800; font-stretch: 75% 100%;
+  src: url("fonts/open-sans-wdth.woff2") format("woff2");
+}
+:root { --ui: "Open Sans Condensed", "Bahnschrift SemiCondensed", system-ui, sans-serif; --radius: 0; --ctl: 38px; --rule: var(--border); }
+body { font-stretch: 75%; font-size: 15px; font-variant-numeric: tabular-nums; }
+input, select, textarea, button, kbd { font-stretch: 75%; }
+
+/* Square everything */
+*, *::before, *::after { border-radius: 0 !important; }
+.sw, .pill, .badge, .brand .ver, details.band > summary .n { border-radius: 0 !important; }
+
+/* Shell: hairline drawer, flush rows */
+.sidebar { border-right: 2px solid var(--rule); }
+.brand { min-height: 56px; border-bottom: 2px solid var(--rule); }
+.sidesearch { padding: 0; border-bottom: 1px solid var(--rule); }
+.sidesearch input { border: 0; min-height: 44px; padding-left: 16px; }
+.sidesearch kbd { right: 12px; }
+.sidenav { padding-top: 0; }
+.sidenav .gh { margin: 0; padding: 14px 16px 4px; text-transform: uppercase; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; border-top: 1px solid var(--rule); }
+.sidenav .gh:first-child { border-top: 0; }
+.sidenav .item { padding: 8px 16px; }
+.sidenav .item.on { box-shadow: inset 4px 0 0 var(--tint); }
+.pagebar { min-height: 56px; border-bottom: 2px solid var(--rule); }
+.crumb .cn { font-size: 20px; }
+
+/* Type: small UI, bold headings */
+h1 { font-size: 28px; font-weight: 700; letter-spacing: 0; }
+h2 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
+
+/* Controls: flush cells, hairline seams */
+input, select, textarea { background: var(--bg); }
+button { font-weight: 600; min-height: var(--ctl); }
+button.primary { min-height: 44px; padding: 0 22px; }
+.opts, .row.btns { gap: 0 !important; }
+.opts > button, .opts > label.inline { margin: 0 -1px -1px 0; border: 1px solid var(--rule); min-height: 40px; }
+.opts > label.inline { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; background: var(--bg); }
+button:hover { border-color: var(--rule); background: var(--panel); }
+button.primary:hover { background: var(--accent-2); }
+
+/* Text blocks */
+textarea { border-width: 2px; }
+pre, code { background: var(--panel); }
+pre { border: 1px solid var(--rule); }
+details.howto { border: 1px solid var(--rule); border-left: 4px solid var(--accent-2); background: var(--bg); padding: 0; }
+details.howto > summary { padding: 10px 14px; text-transform: uppercase; font-size: 12px; letter-spacing: .08em; }
+details.howto[open] > summary { border-bottom: 1px solid var(--rule); }
+details.howto > ol, details.howto > p { padding: 0 14px 0 34px; }
+.note { border: 1px solid var(--rule); border-left: 4px solid var(--accent-2); }
+
+/* Stat cards -> segmented grid */
+.cards { gap: 0 !important; background: var(--bg); border: 2px solid var(--rule); overflow: hidden; }
+.card { background: var(--bg); box-shadow: 1px 0 0 var(--rule), 0 1px 0 var(--rule); }
+.card .k { text-transform: uppercase; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; }
+
+/* Findings -> table-like rows */
+.find { margin-top: 0; border-width: 1px; border-left-width: 4px; }
+.find + .find { border-top: 0; }
+.sev, .pill { letter-spacing: .06em; text-transform: uppercase; }
+
+/* Tables */
+table { border: 2px solid var(--rule); }
+th { background: var(--panel); text-transform: uppercase; font-size: 11.5px; letter-spacing: .08em; }
+th + th, td + td { border-left: 1px solid var(--rule); }
+
+/* Home */
+.wordmark-wrap { padding: 8px 20px 4px; border: 2px solid var(--rule); }
+.omni { border-width: 2px; }
+.omni .acts button { font-weight: 600; min-height: 48px; }
+.bandbar { gap: 0; border: 2px solid var(--rule); background: var(--bg); padding: 0; }
+.bandbar .lbl { padding: 0 14px; text-transform: uppercase; font-size: 12.5px; letter-spacing: .08em; }
+.bandbar button { border: 0; border-left: 1px solid var(--rule); min-height: 40px; padding: 0 16px; }
+details.band { margin-top: -2px; border: 2px solid var(--rule); }
+details.band > summary { min-height: 44px; }
+details.band > summary .nm { text-transform: uppercase; font-size: 13px; letter-spacing: .08em; }
+.tools { gap: 0; background: var(--bg); overflow: hidden; }
+.tool { margin: 0; border: 0; background: var(--bg); box-shadow: 1px 0 0 var(--rule), 0 1px 0 var(--rule); }
+.tool .ic { width: 40px; height: 40px; }
+.tool .t { font-size: 18px; }
+
+/* Changelog */
+.clog .rel { margin: 0 0 -1px; border-width: 1px; }
+
+/* Page header: title + intro on the left, "How to use" card on the right */
+.pagehead { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; margin: 0 0 1.75rem; }
+.pagehead .ph-text p.lead { margin-bottom: 0; }
+.hc-slot { position: relative; min-height: 50px; margin-top: 4px; }
+details.howto.howto-card { position: absolute; top: 0; left: 0; right: 0; z-index: 15; margin: 0; border: 2px solid var(--rule); border-left: 2px solid var(--rule); border-top: 4px solid var(--accent-2); background: var(--panel); }
+details.howto.howto-card > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+details.howto.howto-card > summary .hc-n { margin-left: auto; font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 12px; color: var(--muted); }
+details.howto.howto-card[open] { max-height: 70vh; overflow-y: auto; box-shadow: 0 12px 32px rgba(20,10,50,.28); }
+details.howto.howto-card[open] > summary { position: sticky; top: 0; background: var(--panel); }
+details.howto.howto-card > ol { padding: 0 14px 4px 32px; }
+details.howto.howto-card > p { padding: 0 14px; margin-bottom: 12px; }
+@media (max-width: 1000px) {
+  .pagehead { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .hc-slot { min-height: 0; }
+  details.howto.howto-card { position: static; }
+  details.howto.howto-card[open] { max-height: none; box-shadow: none; }
+}
+
+/* Folded sidebar: a thin icon rail (penguin tab at the top of the page toggles it) */
+body.shell { transition: grid-template-columns .25s ease; }
+@media (min-width: 861px) {
+  body.side-mini { --sidew: 60px; }
+  body.side-mini .sidebar { overflow-x: hidden; }
+  body.side-mini .brand { justify-content: center; padding: 10px 0; }
+  body.side-mini .brand .bhome { flex: none; justify-content: center; gap: 0; }
+  body.side-mini .brand .bt, body.side-mini .brand .ver,
+  body.side-mini .sidesearch, body.side-mini .sidefoot, body.side-mini .sidenav .item > span:not(.sic) { display: none; }
+  body.side-mini .sidenav .gh { font-size: 0; padding: 0; margin: 6px 0; height: 1px; background: var(--rule); border: 0; }
+  body.side-mini .sidenav .item { justify-content: center; padding: 9px 0; gap: 0; }
+}
+.sidenav { padding-bottom: var(--tabh, 140px); }
+
+/* Toolbars: every tool's button rows (marked .tbar by shell.js) and the Flowchart toolbar share one look */
+.tbar { display: flex !important; flex-wrap: wrap; align-items: stretch; gap: 0 !important; width: fit-content; max-width: 100%;
+  border: 2px solid var(--rule); background: var(--bg); overflow: hidden; padding: 0 !important; }
+.tbar > * { margin: 0 !important; border: 0 !important; box-shadow: 1px 0 0 var(--rule), 0 1px 0 var(--rule); min-height: 40px; display: inline-flex; align-items: center; }
+.tbar > [hidden] { display: none !important; }
+.tbar > button { padding: 0 14px; background: transparent; justify-content: center; }
+.tbar > button:hover:not(:disabled) { background: var(--panel); }
+.tbar > button.primary { background: var(--accent); color: var(--accent-text); }
+.tbar > button.primary:hover { background: var(--accent-2); color: #fff; }
+.tbar > button:disabled { opacity: .45; }
+.tbar > label { gap: 6px; padding: 0 12px; font-size: 14px; cursor: pointer; }
+.tbar > select { padding: 0 10px; background: var(--bg); }
+.tbar > span, .tbar > small, .tbar > a { padding: 0 12px; font-size: 13px; color: var(--muted); }
+.tbar > input[type=checkbox] { margin: 0 12px !important; min-height: 0; }
+.tbar > button[aria-pressed="true"], .tbar > button.on, .tbar > button.active { background: var(--tint); color: var(--tint-text); }
+
+.fc-tb { padding: 0; gap: 0; border: 2px solid var(--rule); background: var(--bg); align-items: stretch; }
+.fc-tb .grp { padding: 0; gap: 0; border-right: 1px solid var(--rule); align-items: stretch; }
+.fc-tb .tb, .fc-tb select { height: 40px; padding: 0 12px; border: 0; font-size: 14px; }
+.fc-tb .tb + .tb, .fc-tb .grp > * + * { border-left: 1px solid var(--rule) !important; }
+.fc-tb .tb:hover:not(:disabled) { background: var(--panel); border-color: transparent; }
+.fc-tb .pop { border: 2px solid var(--rule); padding: 0; }
+.fc-tb .pop button + button { border-top: 1px solid var(--rule); }
+.tbar.tb-wide { width: 100%; }
+.tbar > .tb-title { flex: 1; padding: 0 14px; font-weight: 700; color: var(--text); font-size: 14px; margin: 0 !important; }
+.tbar > .sep { display: none !important; }
+.tbar > .field { gap: 8px; padding: 0 0 0 12px; flex-direction: row; }
+.tbar > .field label { margin: 0; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tbar > .field select, .tbar > .field input { border: 0; border-left: 1px solid var(--rule); min-height: 40px; background: transparent; }
+.tbar > div:not(.field):not(.tb-title), .tbar > span { gap: 8px; }
+.tbar > div:empty, .tbar > span:empty { display: none !important; }
+.tbar > input:not([type=checkbox]):not([type=radio]) { border: 0 !important; min-height: 40px; }
+.fc-tb select { border: 0 !important; background: var(--bg); }
+.fc-tb .grp:has(select) { border-right: 1px solid var(--rule); }
+.tbar > input[type=search], .tbar > input[type=text], .tbar > input:not([type]) { min-width: 180px; padding: 0 12px; }
+.tbar > * { align-self: stretch; } .tbar > select, .tbar > input:not([type=checkbox]):not([type=radio]), .tbar > button { min-height: 40px !important; height: auto !important; font-size: 14px; }
+.tbar > * { margin: 0 -1px -1px 0 !important; box-shadow: inset -1px 0 0 var(--rule), inset 0 -1px 0 var(--rule) !important; }
+.tbar > select, .tbar > input:not([type=checkbox]):not([type=radio]) { border-right: 1px solid var(--rule) !important; border-bottom: 1px solid var(--rule) !important; }
+
+/* Reading options: fonts (all stored with the site) */
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("fonts/atkinson-400.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("fonts/atkinson-700.woff2") format("woff2"); }
+@font-face { font-family: "Lexend"; font-weight: 100 900; font-display: swap; src: url("fonts/lexend-wght.woff2") format("woff2"); }
+@font-face { font-family: "OpenDyslexic"; font-weight: 400; font-display: swap; src: url("fonts/opendyslexic-400.woff2") format("woff2"); }
+@font-face { font-family: "OpenDyslexic"; font-weight: 700; font-display: swap; src: url("fonts/opendyslexic-700.woff2") format("woff2"); }
+:root[data-font="wide"] { --ui: "Open Sans Condensed", "Segoe UI", system-ui, sans-serif; }
+:root[data-font="atkinson"] { --ui: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
+:root[data-font="lexend"] { --ui: "Lexend", "Segoe UI", system-ui, sans-serif; }
+:root[data-font="dyslexic"] { --ui: "OpenDyslexic", "Comic Sans MS", system-ui, sans-serif; }
+:root[data-font="system"] { --ui: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+:root[data-font] body, :root[data-font] input, :root[data-font] select, :root[data-font] textarea, :root[data-font] button, :root[data-font] kbd { font-stretch: 100%; }
+:root[data-font="dyslexic"] body { font-size: 14px; }
+/* Spacing (British Dyslexia Association style guide: wider letter, word and line spacing) */
+:root[data-space="wide"] body { letter-spacing: .03em; word-spacing: .12em; line-height: 1.8; }
+:root[data-space="widest"] body { letter-spacing: .06em; word-spacing: .2em; line-height: 2; }
+:root[data-space] :is(pre, code, textarea, kbd, .mono, svg text) { letter-spacing: 0; word-spacing: 0; }
+:root[data-space] :is(p, li, .lead, .d, .m, td) { max-width: none; }
+:root[data-space] li + li { margin-top: .5em; }
+
+/* Reading options button + pop-up */
+.readopt { position: relative; display: flex; align-self: stretch; }
+.readopt .aa { font: 700 17px var(--ui); letter-spacing: 0; }
+.readopt .iconbtn[aria-expanded="true"] { background: var(--panel); }
+.ro-pop { position: absolute; top: 100%; right: 0; z-index: 40; width: 330px; background: var(--bg); border: 2px solid var(--rule); box-shadow: 0 12px 32px rgba(20,10,50,.25); }
+.ro-h { padding: 10px 14px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ro-fonts { display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+.ro-f { display: flex; flex-direction: column; align-items: flex-start; gap: 0; text-align: left; border: 0; border-bottom: 1px solid var(--rule); padding: 8px 14px; min-height: 0; white-space: normal; letter-spacing: 0; word-spacing: 0; }
+.ro-f .n { font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--text); }
+.ro-f .d { font: 400 12.5px/1.4 "Segoe UI", system-ui, sans-serif; font-stretch: 100%; color: var(--muted); }
+.ro-f.on { background: var(--tint); box-shadow: inset 4px 0 0 var(--accent); }
+.ro-f.on .n, .ro-f.on .d { color: var(--tint-text); }
+.ro-f[data-f="condensed"] .n { font-family: "Open Sans Condensed"; font-stretch: 75%; }
+.ro-f[data-f="wide"] .n { font-family: "Open Sans Condensed"; font-stretch: 100%; }
+.ro-f[data-f="atkinson"] .n { font-family: "Atkinson Hyperlegible"; }
+.ro-f[data-f="lexend"] .n { font-family: "Lexend"; }
+.ro-f[data-f="dyslexic"] .n { font-family: "OpenDyslexic"; font-size: 15px; }
+.ro-f[data-f="system"] .n { font-family: "Segoe UI", system-ui, sans-serif; font-stretch: 100%; }
+.ro-sp { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.ro-sp button { border: 0; min-height: 40px; letter-spacing: 0; }
+.ro-sp button + button { border-left: 1px solid var(--rule); }
+.ro-sp button.on { background: var(--accent); color: var(--accent-text); }
+.ro-note { padding: 10px 14px 12px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+@media (max-width: 600px) { .ro-pop { position: fixed; top: 56px; left: 8px; right: 8px; width: auto; } }
+:root[data-font] { --sidew: 300px; }
+:root[data-font="dyslexic"] { --sidew: 330px; }
+:root[data-font] .brand .bn { white-space: nowrap; }
+:root[data-font="dyslexic"] .sidenav .item { font-size: 14px; }
+:root[data-font="dyslexic"] .brand .bn { font-size: 15px; }
+:root[data-space] .sidenav .item { letter-spacing: .02em; }
+@media (min-width: 861px) { :root[data-font] body.side-mini { --sidew: 60px; } }
+
+/* Fill the width (like delphitools): tools use all the space, even when zoomed out.
+   Paragraphs keep a readable line length. */
+main, .mainwrap > footer { max-width: none !important; padding-left: 2rem; padding-right: 2rem; }
+.home-hero ~ footer { max-width: none !important; }
+p.lead, details.howto > p, .note { max-width: 80ch; }
+
+/* ===== Canon UI kit patterns (delphicanon, 0BSD), in the BI Toolkit purple =====
+   Controls 44px, filled primary, borderless text areas on a muted ground, square switches,
+   heading bands, tiles, segmented tabs, drop zones, dialogs. Behaviour is unchanged. */
+:root { --card: #fcfbff; --ctl: 44px; --press: 80ms; }
+:root[data-theme="dark"] { --card: #19142a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --card: #19142a; } }
+
+/* Buttons: card ground, hairline edge, tint on hover, quick press */
+button { background: var(--card); border: 1px solid var(--rule); font-weight: 500; transition: background-color var(--press); }
+@media (hover: hover) { button:hover:enabled { background: color-mix(in srgb, var(--accent) 12%, var(--card)); border-color: var(--rule); } }
+button:active:enabled { background: color-mix(in srgb, var(--accent) 22%, var(--card)); }
+button.primary { font-weight: 600; }
+@media (hover: hover) { button.primary:hover:enabled { background: color-mix(in srgb, #fff 15%, var(--accent)); color: var(--accent-text); } }
+main > button.primary, .field > button.primary, form > button.primary { min-height: 52px; }
+
+/* Inputs: 44px cells on the card ground */
+input:not([type=checkbox]):not([type=radio]):not([type=file]), select { min-height: var(--ctl); background: var(--card); border: 1px solid var(--rule); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+input:focus, select:focus, textarea:focus { outline-offset: -2px; }
+.field > label, label:not(.inline):not(:has(input)) { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+/* Text areas: no frame, muted ground, monospace (CanonTextArea) */
+textarea { border: 0 !important; background: var(--panel); padding: 12px; line-height: 1.45; caret-color: var(--accent); }
+textarea::placeholder, input::placeholder { color: var(--muted); opacity: 1; }
+pre { border: 0; background: var(--panel); padding: 12px; }
+
+/* Switches for on/off options (CanonSwitch) */
+label.inline input[type=checkbox], .tbar input[type=checkbox], .opts input[type=checkbox], .ro-pop input[type=checkbox] {
+  appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 40px; height: 22px; margin: 0;
+  border: 1px solid var(--rule); background: var(--panel); cursor: pointer; transition: background-color .2s; }
+label.inline input[type=checkbox]::before, .tbar input[type=checkbox]::before, .opts input[type=checkbox]::before, .ro-pop input[type=checkbox]::before {
+  content: ""; position: absolute; top: 2px; bottom: 2px; left: 2px; aspect-ratio: 1; background: var(--muted); transition: translate .2s; }
+label.inline input[type=checkbox]:checked, .tbar input[type=checkbox]:checked, .opts input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
+label.inline input[type=checkbox]:checked::before, .tbar input[type=checkbox]:checked::before, .opts input[type=checkbox]:checked::before { background: var(--accent-text); translate: 18px 0; }
+label.inline input[type=checkbox]:focus-visible, .tbar input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+label.inline { gap: 10px; }
+
+/* Section headings as heading bands (CanonHeading) */
+main h2:not(.ph h2):not(dialog h2) { margin: 2rem 0 0; padding: 8px 16px; background: var(--panel); color: var(--muted); border: 0; border-left: 4px solid var(--accent-2);
+  font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+main h2:not(.ph h2):not(dialog h2) + * { margin-top: 0; }
+
+/* Stat cards as tiles (CanonTiles) */
+.card { padding: 10px 12px 12px 16px; background: var(--card); }
+.card .k { font-size: 11px; }
+.card .v { font-size: 22px; font-weight: 700; }
+
+/* Tabs as a segmented strip (CanonSegmented) */
+.tabs { display: flex !important; flex-wrap: wrap; gap: 0 !important; border: 2px solid var(--rule) !important; background: var(--card); overflow: hidden; margin-bottom: 12px; }
+.tabs button { margin: 0 -1px -1px 0 !important; min-height: var(--ctl) !important; padding: 0 16px !important; border: 0 !important; background: transparent;
+  box-shadow: inset -1px 0 0 var(--rule), inset 0 -1px 0 var(--rule); color: var(--text) !important; font-size: 13.5px !important; font-weight: 500; }
+.tabs button.on { background: var(--accent) !important; color: var(--accent-text) !important; font-weight: 600; }
+.tabs button.on .n { background: var(--accent-text); color: var(--accent); border-color: transparent; }
+
+/* Drop zones (CanonDropZone) */
+.drop { border: 1px solid var(--rule) !important; background: var(--card); min-height: 140px; display: block; text-align: center; line-height: 2.2;
+  padding: 24px 20px !important; color: var(--muted); font-size: 13.5px; }
+.drop::before { content: ""; display: block; margin: 0 auto 8px; width: 32px; height: 32px; background: color-mix(in srgb, var(--accent) 55%, transparent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4'/%3E%3C/svg%3E") center / contain no-repeat; }
+.drop.over { background: color-mix(in srgb, var(--accent) 10%, var(--card)) !important; color: var(--text); border-color: var(--accent) !important; }
+.drop.over::before { background: var(--accent); }
+
+/* File pickers */
+input[type=file] { border: 1px solid var(--rule); background: var(--card); padding: 0 12px 0 0; min-height: var(--ctl); font-size: 13px; color: var(--muted); }
+input[type=file]::file-selector-button { height: 42px; margin: 0 12px 0 0; padding: 0 14px; border: 0; border-right: 1px solid var(--rule); background: var(--accent); color: var(--accent-text); font: 600 13.5px var(--ui); cursor: pointer; }
+
+/* Dialogs (CanonDialog) */
+dialog { border: 2px solid var(--rule); background: var(--bg); color: var(--text); box-shadow: 0 18px 48px rgba(20, 10, 50, .35); }
+dialog::backdrop { background: rgba(20, 10, 50, .45); }
+
+/* Messages as status rows (CanonStatus) */
+.warn { border-left: 4px solid var(--warn-text); }
+.err:not(:empty) { padding: 8px 12px; background: color-mix(in srgb, var(--danger) 10%, var(--bg)); border-left: 4px solid var(--danger); }
+.sidenav .item > span:not(.sic) { white-space: nowrap; }
+.brand .logo { border-radius: 0; }
