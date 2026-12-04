@@ -47,7 +47,8 @@ export function loadScript(path) {
   if (!loaded[path])
     loaded[path] = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = ROOT + path;
+      const b = document.querySelector('meta[name="bitk-build"]');
+      s.src = ROOT + path + (b ? '?v=' + b.content : '');
       s.onload = resolve;
       s.onerror = () => reject(new Error('Could not load ' + path));
       document.head.appendChild(s);

@@ -6,7 +6,13 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const site = readFileSync('app/lib/site.js', 'utf8');
 const m = /PORTED = new Set\(\[([^\]]*)\]\)/.exec(site);
 const ids = m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : [];
-const html = readFileSync('dist/index.html', 'utf8');
+// Stamp the shared scripts with this build, so browsers fetch the new tool list after a release
+// (without it a cached tools.js could miss a new tool and send people back to the home page).
+const stamp = Date.now().toString(36);
+const html = readFileSync('dist/index.html', 'utf8')
+  .replace(/(assets\/(?:boot|tools)\.js)"/g, `$1?v=${stamp}"`)
+  .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n    <meta name="bitk-build" content="${stamp}">`);
+writeFileSync('dist/index.html', html);
 for (const id of ids) {
   mkdirSync(`dist/tools/${id}`, { recursive: true });
   writeFileSync(`dist/tools/${id}/index.html`, html);
