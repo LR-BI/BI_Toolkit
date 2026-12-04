@@ -653,8 +653,12 @@ dialog.pp-dlg button { border-radius: 0; }
 /* Project Planner Docs tab */
 .pp-tool .pgdocs textarea { height: max(420px, calc(100vh - 330px)); min-height: 0; resize: vertical; }
 .pp-tool .pgdocs .prev { max-height: max(420px, calc(100vh - 330px)); }
-.pp-tool .pgdocs.noprev { grid-template-columns: minmax(0, 1fr); }
-.pp-tool .pgdocs.noprev .prev { display: none; }
+.pp-tool .pgdocs.v-edit, .pp-tool .pgdocs.v-read { grid-template-columns: minmax(0, 1fr); }
+.pp-tool .pgdocs.v-edit .prev, .pp-tool .pgdocs.v-read textarea { display: none; }
+.pp-tool .pgdocs.v-read .prev { max-height: none; padding: 10px 28px; }
+.pp-tool .pgview { display: inline-flex; }
+.pp-tool .pgview button { border-radius: 0; margin: 0 -1px 0 0; }
+.pp-tool .pgview button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 .pp-tool .prev pre { background: var(--panel); border: 1px solid var(--border); padding: 8px 10px; overflow: auto; font-size: 12.5px; }
 .pp-tool .prev ol { padding-left: 22px; }
 .pp-tool #gTpl { min-height: 0; padding: 4px 8px; }

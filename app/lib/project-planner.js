@@ -816,7 +816,9 @@ function mountInner(hooks, __on) {
 
 
   // ---------- Docs: Markdown pages kept with the project (execution notes, runbooks, how-tos) ----------
-  var selG = null, gSearch = "", gPrev = true, diskPg = {};
+  var selG = null, gSearch = "", diskPg = {}, gView = "split";
+  try { gView = localStorage.getItem("bitk.projects.pageview") || "split"; } catch (e) {}
+  if (!/^(edit|split|read)$/.test(gView)) gView = "split";
   var PAGE_TPL = {
     blank: ["Blank page", function () { return ""; }],
     exec: ["Execution notes", function (p) { return "# Execution notes: " + p.name + "\n\n**Run on:** " + today() + "  \n**Environment:** TEST / LIVE  \n**Run by:** " + (p.owner ? "@" + p.owner : "") + "\n\n## Before you start\n- [ ] Backup / snapshot taken\n- [ ] Change approved\n- [ ] Users told\n\n## Steps\n1. \n2. \n3. \n\n## Checks\n- [ ] Row counts match\n- [ ] Spot-check a few records\n\n## Roll back\nHow to undo it if something goes wrong.\n\n## Outcome\nWhat happened, timings, anything odd.\n"; }],
@@ -871,12 +873,12 @@ function mountInner(hooks, __on) {
       var g = gs.filter(function (x) { return x.id === selG; })[0], E = $("gEd"); if (!g) { E.innerHTML = ""; return; }
       E.innerHTML = '<div class="fg"><div><label>Name</label><input id="gName" value="' + esc(g.name) + '"></div><div><label>File</label><input value="pages/' + esc(pgname(g)) + '.md" readonly title="Name of the file in the project folder / GitHub. It stays the same if you rename the doc, so git history isn\'t broken."></div>' +
         '<div class="full"><label>Tags</label><input id="gTags" value="' + esc(g.tags) + '" placeholder="e.g. execution, LIVE run, handover"></div></div>' +
-        '<div class="qbar"><button id="gPrevB" aria-pressed="' + gPrev + '">' + (gPrev ? "Hide preview" : "Show preview") + '</button><button id="gCopy">Copy</button><button id="gDl">Download .md</button><button id="gStamp" title="Add today\'s date and time as a new line, for logging each step">Add timestamp</button>' +
+        '<div class="qbar"><span class="pgview" role="group" aria-label="View">' + [["edit", "Edit", "Markdown only"], ["split", "Split", "Markdown and preview side by side"], ["read", "Read", "Preview only"]].map(function (v) { return '<button data-view="' + v[0] + '" title="' + v[2] + '" aria-pressed="' + (gView === v[0]) + '" class="' + (gView === v[0] ? "on" : "") + '">' + v[1] + "</button>"; }).join("") + '</span><button id="gCopy">Copy</button><button id="gDl">Download .md</button><button id="gStamp" title="Add today\'s date and time as a new line, for logging each step">Add timestamp</button>' +
         '<select id="gHist" title="Earlier versions saved here"><option value="">History (' + (g.hist || []).length + ")</option>" + (g.hist || []).slice().reverse().map(function (h, i) { return '<option value="' + ((g.hist.length - 1) - i) + '">' + esc(h.at.slice(0, 16).replace("T", " ")) + " · " + h.md.length + " chars</option>"; }).join("") + "</select>" +
         '<button id="gDup">Duplicate</button><button id="gDel">Delete</button><span class="saved" id="gSaved">Saved ' + esc((g.updated || "").slice(0, 16).replace("T", " ")) + "</span></div>" +
-        '<div class="docs pgdocs' + (gPrev ? "" : " noprev") + '"><textarea id="gMd" spellcheck="true" aria-label="Markdown" placeholder="# Heading&#10;&#10;Write in Markdown: ## headings, - lists, - [ ] checkboxes, **bold**, `code`, ```sql blocks```">' + esc(g.md) + '</textarea><div class="prev md" id="gPrevBox"></div></div>';
+        '<div class="docs pgdocs v-' + gView + '"><textarea id="gMd" spellcheck="true" aria-label="Markdown" placeholder="# Heading&#10;&#10;Write in Markdown: ## headings, - lists, - [ ] checkboxes, **bold**, `code`, ```sql blocks```">' + esc(g.md) + '</textarea><div class="prev md" id="gPrevBox"></div></div>';
       var ta = $("gMd"), before = g.md;
-      function prev() { if (gPrev) $("gPrevBox").innerHTML = md(ta.value); }
+      function prev() { if (gView !== "edit") $("gPrevBox").innerHTML = md(ta.value); }
       prev();
       function changed(field, v) {
         g[field] = v; clearTimeout(saveGT);
@@ -896,7 +898,7 @@ function mountInner(hooks, __on) {
         changed("md", ta.value); prev();
       });
       function flash(b, t) { var o = b.textContent; b.textContent = t; setTimeout(function () { b.textContent = o; }, 1500); }
-      $("gPrevB").addEventListener("click", function () { gPrev = !gPrev; drawEd(); });
+      E.querySelectorAll("[data-view]").forEach(function (b) { b.addEventListener("click", function () { gView = b.getAttribute("data-view"); try { localStorage.setItem("bitk.projects.pageview", gView); } catch (e) {} drawEd(); }); });
       $("gCopy").addEventListener("click", function () { var b = this; (navigator.clipboard ? navigator.clipboard.writeText(g.md) : Promise.reject()).then(function () { flash(b, "Copied"); }, function () { ta.select(); document.execCommand("copy"); flash(b, "Copied"); }); });
       $("gDl").addEventListener("click", function () { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([g.md], { type: "text/markdown" })); a.download = pgname(g) + ".md"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); });
       $("gStamp").addEventListener("click", function () {
