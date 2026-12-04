@@ -23,7 +23,7 @@ const MD_PH = '# Learner destinations report\n\n## Summary\nReplace the Excel de
 export default class ProjectPlanner extends Component {
   @tracked ui = null;
   @tracked fm = null; // the edit form being shown
-  @tracked vals = {};
+  vals = {}; // typed values; not tracked, so typing doesn't rebuild the form and lose focus
   @tracked subs = [];
   @tracked fmErr = '';
   @tracked mdOpen = false;
@@ -121,7 +121,9 @@ export default class ProjectPlanner extends Component {
   get subsDone() {
     return this.subs.filter((x) => x.done).length;
   }
-  setVal = (k, v) => (this.vals = { ...this.vals, [k]: v });
+  setVal = (k, v) => {
+    this.vals[k] = v;
+  };
   setSel = (x, i) => this.setVal(x.k, String(x.opts[i][0]));
   setDate = (k, e) => this.setVal(k, e.target.value);
   subDone = (i, e) => {
@@ -262,7 +264,7 @@ export default class ProjectPlanner extends Component {
               <CanonHeading @text={{this.fm.title}} />
               <Remount @key={{this.gen}}>
                 <CanonRows>
-                  {{#each this.fields as |x|}}
+                  {{#each this.fields key="k" as |x|}}
                     {{#if x.isSel}}
                       <CanonRow @title={{x.label}} @form="flush"><CanonMenuCell @items={{x.items}} @selected={{x.sel}} @label={{x.f.l}} @onChange={{fn this.setSel x}} /></CanonRow>
                     {{else if x.isArea}}
