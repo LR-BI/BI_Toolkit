@@ -117,7 +117,7 @@ input, select, textarea, button {
 input, select, button { min-height: var(--ctl); }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 input:disabled, select:disabled, textarea:disabled { opacity: .55; }
-textarea { width: 100%; min-height: 110px; font-family: var(--mono); font-size: 13px; line-height: 1.5; resize: vertical; overflow-x: auto; overflow-y: hidden; }
+textarea { width: 100%; min-height: 110px; font-family: var(--mono); font-size: 13px; line-height: 1.5; resize: vertical; overflow: auto; }
 input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; min-height: 0; padding: 0; margin: 0; accent-color: var(--accent); flex: none; }
 input[type="file"] { padding: 4px 6px; background: var(--panel); }
 label.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); min-height: var(--ctl); cursor: pointer; }
