@@ -642,3 +642,6 @@ dialog.pp-dlg button { border-radius: 0; }
 .ember-tool .eb-pick label { display: flex; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; font-size: 13px; cursor: pointer; }
 .ember-tool .eb-pick label.on { background: var(--tint); }
 .ember-tool .eb-pick .muted { margin-left: auto; font-size: 12px; }
+
+/* Changelog fills the page like the tools */
+.ember-tool .clog { max-width: none; }

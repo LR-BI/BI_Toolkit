@@ -18,8 +18,9 @@ export default class ChangelogPage extends Component {
 
   <template>
     <ToolPage @title="Changelog">
-      <:lead>You're on version {{this.ver}}. Newest changes first. Click a version to open or close it.</:lead>
+      <:lead>You're on version {{this.ver}}</:lead>
       <:default>
+        <p class="meta">Click a version to open or close it.</p>
         <div class="clog" data-test-clog>
           {{#each this.releases as |r|}}
             <details class="rel {{if r.cur 'cur'}}" id={{r.id}} open={{r.cur}}>
