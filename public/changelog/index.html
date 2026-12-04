@@ -22,7 +22,7 @@
 <script>
 (function () {
   var log = window.CHANGELOG || [], L = document.getElementById("list");
-  document.getElementById("lead").textContent = "You're on version " + (window.BITK_VERSION || "?") + ". Newest changes first.";
+  document.getElementById("lead").textContent = "You're on version " + (window.BITK_VERSION || "?");
   log.forEach(function (r, i) {
     var d = document.createElement("details"); d.className = "rel" + (i === 0 ? " cur" : ""); d.id = "v" + r.v; d.open = i === 0;
     var h = document.createElement("summary");
