@@ -95,7 +95,7 @@ export default class SiteShell extends Component {
     return htmlSafe(THEME_SVG[this.theme] || THEME_SVG.auto);
   }
   get themeTitle() {
-    return 'Theme: ' + this.theme + ' (click to change)';
+    return 'Light or dark: ' + this.theme + ' (click to change)';
   }
 
   // body classes for the grid layout, the folded rail and the phone drawer
@@ -292,7 +292,7 @@ export default class SiteShell extends Component {
         <div class="crumb"><span class="cn">{{this.page.name}}</span><span class="cd">{{this.page.desc}}</span></div>
         <div class="baracts">
           <ReadingOptions />
-          <button type="button" class="iconbtn" aria-label="Theme" title={{this.themeTitle}} {{on "click" this.cycleTheme}}>{{this.themeIcon}}</button>
+          <button type="button" class="iconbtn" aria-label="Light or dark" title={{this.themeTitle}} {{on "click" this.cycleTheme}}>{{this.themeIcon}}</button>
         </div>
       </header>
       {{yield}}

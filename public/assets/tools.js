@@ -99,8 +99,8 @@ window.TOOLS = [
 window.BITK_VERSION = "2.2.0";
 window.CHANGELOG = [
   { v: "2.2.0", date: "4 Dec 2026", title: "Colour schemes", items: [
-    "New colour schemes, each named after a place penguins live: Aurora (the original purple), Antarctica (sea ice and glacier blue), Galápagos (lava and sunset) and Aotearoa (fern, tussock and earth)",
-    "Pick one under Aa in the top bar. Each has a light and a dark version, and the moon button still switches between them",
+    "New themes, each named after a place penguins live: Aurora (the original purple), Antarctica (sea ice and glacier blue), Galápagos (lava and sunset) and Aotearoa (fern, tussock and earth)",
+    "Pick one under Aa › Theme in the top bar. Each has a light and a dark version, and the moon button still switches between them",
     "The sidebar logo, home page title, tool icons and falling penguins follow the scheme",
     "Every page checked for text contrast in all four schemes, light and dark",
     "Release fix: the tool list and site styles are now fetched fresh after each release, so a new tool can't send you back to the home page"

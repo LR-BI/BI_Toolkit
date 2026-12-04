@@ -88,17 +88,16 @@
 :root[data-palette] .wordmark, :root[data-palette][data-theme="dark"] .wordmark { background-image: linear-gradient(90deg, var(--wm1), var(--wm2) 55%, var(--wm3)); }
 @media (prefers-color-scheme: dark) { :root[data-palette]:not([data-theme="light"]) .wordmark { background-image: linear-gradient(90deg, var(--wm1), var(--wm2) 55%, var(--wm3)); } }
 
-/* Scheme picker in the "Aa" panel */
-.ro-pal { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
-.ro-pal button { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; border: 0; border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule); padding: 9px 12px; min-height: 0; text-align: left; letter-spacing: 0; word-spacing: 0; background: var(--bg); }
-.ro-pal button:nth-child(2n) { border-right: 0; }
-.ro-pal .sw { display: flex; height: 14px; width: 100%; }
+/* Scheme picker in the "Aa" panel: one row per scheme, colour strip on the left */
+.ro-pal { display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+.ro-pal button { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; align-items: center; width: 100%; border: 0; border-bottom: 1px solid var(--rule); padding: 8px 14px; min-height: 0; text-align: left; letter-spacing: 0; word-spacing: 0; white-space: normal; background: var(--bg); }
+.ro-pal .sw { grid-row: span 2; display: flex; height: 28px; width: 64px; outline: 1px solid var(--rule); }
 .ro-pal .sw i { flex: 1; }
-.ro-pal .n { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.2; }
-.ro-pal .d { font: 400 11.5px/1.3 "Segoe UI", system-ui, sans-serif; font-stretch: 100%; color: var(--muted); }
+.ro-pal .n { font-size: 16px; font-weight: 600; color: var(--text); line-height: 1.25; }
+.ro-pal .d { font: 400 12px/1.35 "Segoe UI", system-ui, sans-serif; font-stretch: 100%; color: var(--muted); }
 .ro-pal button.on { background: var(--tint); box-shadow: inset 4px 0 0 var(--accent); }
 .ro-pal button.on .n, .ro-pal button.on .d { color: var(--tint-text); }
-.ro-pop { max-height: calc(100vh - 70px); overflow: auto; }
+.ro-pop { max-height: calc(100vh - 70px); overflow-x: hidden; overflow-y: auto; }
 
 /* Home page tool icons */
 :root[data-palette="antarctica"] .ic.c1 { background: #ecf4f5; color: #12393d; }

@@ -88,11 +88,11 @@ export default class ReadingOptions extends Component {
 
   <template>
     <div class="readopt" {{this.outside}}>
-      <button type="button" class="iconbtn" aria-label="Colours and reading options" aria-expanded={{if this.shown "true" "false"}} title="Colours, font and spacing" {{on "click" this.toggle}}><span class="aa">Aa</span></button>
+      <button type="button" class="iconbtn" aria-label="Theme and reading options" aria-expanded={{if this.shown "true" "false"}} title="Theme, font and spacing" {{on "click" this.toggle}}><span class="aa">Aa</span></button>
       {{#if this.shown}}
         {{! template-lint-disable no-invalid-interactive }}
-        <div class="ro-pop" role="dialog" aria-label="Colours and reading options" {{on "click" this.stop}}>
-          <div class="ro-h">Colours</div>
+        <div class="ro-pop" role="dialog" aria-label="Theme and reading options" {{on "click" this.stop}}>
+          <div class="ro-h">Theme</div>
           <div class="ro-pal" data-test-palettes>
             {{#each this.palettes as |p|}}
               <button type="button" class={{if p.on "on"}} aria-pressed={{if p.on "true" "false"}} {{on "click" (fn this.pickPalette p.v)}}>
