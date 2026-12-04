@@ -645,3 +645,7 @@ dialog.pp-dlg button { border-radius: 0; }
 
 /* Changelog fills the page like the tools */
 .ember-tool .clog { max-width: none; }
+
+/* Project Planner: text boxes scroll (the site-wide textarea rule hides it); SQL box fits the window */
+.pp-tool textarea { overflow-y: auto; }
+.pp-tool .qed textarea.sqlbox { height: max(340px, calc(100vh - 300px)); resize: vertical; }
