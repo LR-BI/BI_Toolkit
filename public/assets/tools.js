@@ -36,7 +36,7 @@ window.TOOLS = [
     desc: "Build a safe UPDATE / DELETE / INSERT for live data: preview, backup table, transaction, row-count check, dry run by default, log and undo script.",
     tags: ["update", "delete", "insert", "backup", "rollback", "transaction", "undo", "permissions", "live data"] },
   { cat: "SQL Server", icon: "NB", name: "SQL Notes Block", path: "tools/sql-notes/index.html", svg: "sql-notes",
-    desc: "Add the standard header block to a query: title, dated change log (LR - ... | dd/mm/yy) and open notes, with lines suggested from the SQL.",
+    desc: "Add the standard header block to a query: title, dated change log (initials - ... | dd/mm/yy) and open notes, with lines suggested from the SQL.",
     tags: ["notes", "header", "comment", "change log", "documentation", "block"] },
   { cat: "SQL Server", icon: "QP", name: "Query Plan Reader", path: "tools/plan-reader/index.html", svg: "plan-reader",
     desc: "Drop in a .sqlplan: costly steps, scans, key lookups, bad estimates, fan-out, spills, per-row functions, missing indexes.",
