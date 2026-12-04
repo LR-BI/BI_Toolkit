@@ -21,8 +21,10 @@ import QueryErd from '../components/tools/query-erd';
 import WorkflowViewer from '../components/tools/workflow-viewer';
 import Flowchart from '../components/tools/flowchart';
 import ProjectPlanner from '../components/tools/project-planner';
+import ErdBuilder from '../components/tools/erd-builder';
 // One entry per rebuilt tool (also add its id to PORTED in app/lib/site.js)
 const TOOLS = {
+  'erd-builder': ErdBuilder,
   'project-planner': ProjectPlanner,
   'flowchart': Flowchart,
   'workflow-viewer': WorkflowViewer,

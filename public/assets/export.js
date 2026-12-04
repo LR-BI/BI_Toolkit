@@ -1,5 +1,6 @@
 // Shared diagram export: SVG, PNG and PDF, all made in the browser.
 // BITK_EXPORT.svg(svgEl, "name") / .png(svgEl, "name") / .pdf(svgEl, "name")
+// opts.heading prints a title above the diagram in all three.
 // svgEl can be a live <svg> on the page (styles are copied in) or an SVG string.
 (function () {
   var PROPS = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "opacity", "fill-opacity", "stroke-opacity",
@@ -30,12 +31,25 @@
     var vb = (svg.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number);
     var w = vb.length === 4 ? vb[2] : svg.getBoundingClientRect().width, h = vb.length === 4 ? vb[3] : svg.getBoundingClientRect().height;
     if (vb.length !== 4) clone.setAttribute("viewBox", "0 0 " + w + " " + h);
-    clone.setAttribute("width", w); clone.setAttribute("height", h);
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    var x0 = vb.length === 4 ? vb[0] : 0, y0 = vb.length === 4 ? vb[1] : 0;
+    // Optional title printed above the diagram
+    var head = String(opts.heading || "").trim(), HEAD = head ? 46 : 0;
+    if (head) {
+      w = Math.max(w, head.length * 11 + 48); y0 -= HEAD; h += HEAD;
+      clone.setAttribute("viewBox", x0 + " " + y0 + " " + w + " " + h);
+    }
+    clone.setAttribute("width", w); clone.setAttribute("height", h);
     var r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    r.setAttribute("x", vb.length === 4 ? vb[0] : 0); r.setAttribute("y", vb.length === 4 ? vb[1] : 0);
+    r.setAttribute("x", x0); r.setAttribute("y", y0);
     r.setAttribute("width", w); r.setAttribute("height", h); r.setAttribute("fill", opts.background || "#ffffff");
     clone.insertBefore(r, clone.firstChild);
+    if (head) {
+      var t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", x0 + 20); t.setAttribute("y", y0 + 30); t.setAttribute("font-family", "Helvetica, Arial, sans-serif");
+      t.setAttribute("font-size", "20"); t.setAttribute("font-weight", "700"); t.setAttribute("fill", "#1d1b24");
+      t.textContent = head; clone.insertBefore(t, r.nextSibling);
+    }
     return new XMLSerializer().serializeToString(clone);
   }
 
@@ -99,10 +113,10 @@
     png: function (svg, name, opts) { toCanvas(standalone(svg, opts), 8000, function (c) { c.toBlob(function (b) { save(b, file(name, "png")); }, "image/png"); }); },
     pdf: function (svg, name, opts) {
       opts = opts || {};
-      toCanvas(standalone(svg, { background: opts.background || "#ffffff" }), 7000, function (c) {
+      toCanvas(standalone(svg, { background: opts.background || "#ffffff", heading: opts.heading }), 7000, function (c) {
         var bin = atob(c.toDataURL("image/jpeg", 0.92).split(",")[1]), u = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-        save(makePdf(u, c.width, c.height, opts.title || name), file(name, "pdf"));
+        save(makePdf(u, c.width, c.height, opts.heading ? "" : opts.title || name), file(name, "pdf"));
       });
     }
   };

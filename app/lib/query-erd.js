@@ -504,3 +504,49 @@ export var SAMPLE = [
   "WHERE la.AIM_TYPE <> 'X'",
   "  AND p.AVAILABILITY_CODE <> 'U'"
 ].join("\n");
+
+// ---------- title ----------
+// The title from a SQL Notes Block (/*=====  Title  ...), or a "-- Title: ..." comment near the top.
+export function titleFromSql(src) {
+  src = String(src || "");
+  var m = /\/\*\s*={10,}[^\n]*\n([\s\S]*?)\n\s*={10,}\s*\*\//.exec(src);
+  if (m) {
+    var first = m[1].split("\n").map(function (l) { return l.trim(); }).filter(Boolean)[0] || "";
+    if (first && !/^BI_ReportName$/i.test(first)) return first.slice(0, 120);
+  }
+  var head = src.split("\n").slice(0, 30).join("\n");
+  var c = /(?:--|\/\*)\s*(?:title|report|name|query)\s*[:=-]\s*([^\n*]+)/i.exec(head);
+  return c ? c[1].trim().slice(0, 120) : "";
+}
+
+// ---------- hand-off to the ERD Builder ----------
+// One table per box (aliases of the same table get their own box), join columns marked as links.
+export function toErdText(sc, K, title) {
+  var name = {}, used = {}, L = [];
+  sc.nodes.forEach(function (n) {
+    var base = (n.kind === "table" || n.kind === "temp" ? n.short || n.name : n.alias).replace(/\s+/g, "_");
+    var nm = used[base.toUpperCase()] ? base + "_" + n.alias : base;
+    used[nm.toUpperCase()] = 1; name[n.key] = nm;
+  });
+  if (title) L.push("Title " + title, "");
+  L.push("# Made from a query in Query ERD. Links show how the query joins; check the ends (> many to one) before sharing.");
+  sc.nodes.forEach(function (n) {
+    var pk = K && K.pk[String(n.short || "").toUpperCase()] || [];
+    var tag = n.kind === "table" ? "" : n.kind === "cte" ? "CTE" : n.kind === "derived" ? "subquery" : n.kind;
+    L.push("", "Table " + name[n.key] + (n.kind === "table" ? "" : " [grey]") + (tag || n.alias !== n.short ? " \"" + [tag, n.alias !== n.short ? "alias " + n.alias : ""].filter(Boolean).join(", ") + "\"" : ""));
+    var seen = {};
+    Object.keys(n.joinCols).concat(Object.keys(n.cols)).forEach(function (k) {
+      var c = n.joinCols[k] || n.cols[k]; if (!c || seen[c.toUpperCase()]) return; seen[c.toUpperCase()] = 1;
+      L.push("  " + c + (pk.indexOf(c.toUpperCase()) >= 0 ? " pk" : ""));
+    });
+  });
+  var refs = [];
+  sc.edges.forEach(function (e) {
+    var p = e.pairs[0] || [], colB = p[0], colA = p[1];
+    if (!name[e.a] || !name[e.b]) return;
+    var a = name[e.a] + (colA && colA !== "(inside)" ? "." + colA : ""), b = name[e.b] + (colB && colB !== "(inside)" ? "." + colB : "");
+    refs.push("Ref " + b + " ~ " + a + " \"" + (e.type === "WHERE" ? "WHERE" : e.type + (/APPLY|CROSS/.test(e.type) ? "" : " JOIN")) + "\"");
+  });
+  if (refs.length) L.push("");
+  return L.concat(refs).join("\n") + "\n";
+}

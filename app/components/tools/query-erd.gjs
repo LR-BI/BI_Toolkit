@@ -10,11 +10,12 @@ import CanonRow from 'delphicanon/components/canon-row';
 import CanonSwitch from 'delphicanon/components/canon-switch';
 import CanonTextArea from 'delphicanon/components/canon-text-area';
 import CanonMenuCell from 'delphicanon/components/canon-menu-cell';
+import CanonTextCell from 'delphicanon/components/canon-text-cell';
 import CanonHeading from 'delphicanon/components/canon-heading';
 import CanonButton from 'delphicanon/components/canon-button';
 import ToolPage from '../tool-page';
 import Remount from '../remount';
-import { buildSvg, fanOut, mermaid, parse, SAMPLE, schemaKeys, scopeIndexFor, traceOutput } from 'bi-toolkit/lib/query-erd';
+import { buildSvg, fanOut, mermaid, parse, SAMPLE, schemaKeys, scopeIndexFor, titleFromSql, toErdText, traceOutput } from 'bi-toolkit/lib/query-erd';
 import { loadScript } from 'bi-toolkit/lib/site';
 
 const SEV = { error: ['bad', 'error'], warn: ['warnb', 'warning'], info: ['infob', 'tip'] };
@@ -44,6 +45,7 @@ export default class QueryErd extends Component {
   @tracked fit = true;
   @tracked sel = null; // {type:'out', i} | {type:'col', key, col} | {type:'node', key}
   @tracked copied = false;
+  @tracked titleIn = '';
   timer = null;
 
   constructor() {
@@ -215,15 +217,29 @@ export default class QueryErd extends Component {
       if (n) n.classList.add('sel');
     }
   });
+  // Title for downloads: typed in, or read from the query's notes block / "-- Title:" comment
+  get detected() {
+    return titleFromSql(this.sql);
+  }
+  get title() {
+    return this.titleIn.trim() || this.detected;
+  }
+  get titleNote() {
+    return this.detected && !this.titleIn.trim() ? 'From the query' : 'Shown on downloads';
+  }
+  setTitle = (v) => (this.titleIn = v);
   get name() {
-    const sc = this.sc;
-    return 'Query ERD' + (sc && sc.label !== 'Main query' ? ' - ' + sc.label : '');
+    const sc = this.sc, part = sc && sc.label !== 'Main query' ? ' - ' + sc.label : '';
+    return (this.title || 'Query ERD') + part;
   }
   exp = (kind) =>
     loadScript('assets/export.js').then(() => {
       const g = document.querySelector('.erd-canvas svg');
-      if (g) window.BITK_EXPORT[kind](g, this.name);
+      if (g) window.BITK_EXPORT[kind](g, this.name, { heading: this.title ? this.name : '' });
     });
+  toBuilder = () => {
+    if (this.sc && window.BITK && window.BITK.give({ tool: 'erd-builder', files: [{ name: 'query.erd.txt', text: toErdText(this.sc, this.K, this.name) }] })) window.open('../erd-builder/', '_blank');
+  };
   copyMermaid = () => navigator.clipboard && navigator.clipboard.writeText(mermaid(this.sc));
   toChecker = () => {
     if (this.sql.trim() && window.BITK && window.BITK.give({ tool: 'sql', files: [{ name: 'query.sql', text: this.sql }] })) window.open('../sql-checker/', '_blank');
@@ -239,11 +255,11 @@ export default class QueryErd extends Component {
           <li>Wide diagrams shrink to fit the page; switch off <strong>Fit to width</strong> to see them full size and scroll around.</li>
           <li>Each box is a table (or CTE, derived table or APPLY) with its alias, the join columns in bold and the other columns the query uses. Lines show joins: solid for INNER, dashed for LEFT/RIGHT/FULL, dotted for joins written in WHERE, orange for APPLY.</li>
           <li>Queries with CTEs or subqueries have several parts: pick one under <strong>Part of query</strong>. Click a CTE box to jump to it.</li>
-          <li><strong>SVG / PDF / PNG</strong> save the diagram you can see. Exports always use light colours so they print well.</li>
+          <li><strong>SVG / PDF / PNG</strong> save the diagram you can see, with the <strong>Title</strong> printed at the top. If the query has a notes block (from the SQL Notes Block tool) or a <code>-- Title: …</code> comment, its title is used unless you type one. Exports always use light colours so they print well.</li>
           <li><strong>Trace a column</strong>: click any output column to follow it back through CTEs and subqueries to the table it really comes from (the path lights up in the diagram). Click a column inside a box to see which outputs use it.</li>
           <li><strong>What to look at</strong> lists problems; the <strong>Joins</strong> table lists every join in order with its full ON condition.</li>
           <li>If you've loaded a database in the <strong>Schema Map</strong> tool, its primary keys are used here to flag joins that don't use the whole key and so can return several rows per row.</li>
-          <li><strong>Copy Mermaid</strong> gives you the diagram as text for docs or GitHub.</li>
+          <li><strong>Copy Mermaid</strong> gives you the diagram as text for docs or GitHub. <strong>Open in ERD Builder</strong> copies this part of the query into the ERD Builder, where you can move boxes, add tables and notes, and mark how tables relate.</li>
         </ol>
         <p>Try <strong>Load sample</strong> first. Nothing is sent anywhere.</p>
       </:howto>
@@ -261,6 +277,7 @@ export default class QueryErd extends Component {
               {{#if this.scopes.length}}
                 <CanonRow @title="Part of query" @form="flush"><CanonMenuCell @items={{this.scopeNames}} @selected={{this.si}} @label="Part of query" @onChange={{this.pick}} /></CanonRow>
               {{/if}}
+              <CanonRow @title="Title" @detail={{this.titleNote}} @form="flush"><CanonTextCell @value={{this.titleIn}} @placeholder={{if this.detected this.detected "e.g. Learner aims report"}} @onChange={{this.setTitle}} data-test-title /></CanonRow>
               <CanonRow @title="Show non-join columns"><CanonSwitch @on={{this.showAll}} @onChange={{this.setAll}} /></CanonRow>
               <CanonRow @title="Fit to width"><CanonSwitch @on={{this.fit}} @onChange={{this.setFit}} /></CanonRow>
             </CanonRows>
@@ -268,6 +285,7 @@ export default class QueryErd extends Component {
               <CanonButton @kind="primary" @text="Load sample" @onClick={{this.sample}} />
               <CanonButton @text="Open in SQL Checker" @onClick={{this.toChecker}} />
               <CanonButton @text="Copy Mermaid" @flashesCopied={{true}} @onClick={{this.copyMermaid}} />
+              <CanonButton @text="Open in ERD Builder" @onClick={{this.toBuilder}} />
               <CanonButton @text="Download SVG" @onClick={{fn this.exp "svg"}} />
               <CanonButton @text="Download PDF" @onClick={{fn this.exp "pdf"}} />
               <CanonButton @text="Download PNG" @onClick={{fn this.exp "png"}} />

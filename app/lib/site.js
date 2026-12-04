@@ -6,7 +6,7 @@ import config from 'bi-toolkit/config/environment';
 export const ROOT = config.rootURL;
 
 // Tools rebuilt in Ember. Every other tool is still the plain page in public/tools/<id>/.
-export const PORTED = new Set(['password', 'list-to-sql', 'learner-digit-checker', 'fe-dates', 'result-diff', 'ssrs-expressions', 'sql-notes', 'ontrack-helper', 'safe-change', 'ebs-fixer', 'excel-to-ssrs', 'rdl-datasets', 'rdl-inspector', 'plan-reader', 'schema-map', 'sql-checker', 'ontrack-builder', 'query-erd', 'workflow-viewer', 'flowchart', 'project-planner']);
+export const PORTED = new Set(['password', 'list-to-sql', 'learner-digit-checker', 'fe-dates', 'result-diff', 'ssrs-expressions', 'sql-notes', 'ontrack-helper', 'safe-change', 'ebs-fixer', 'excel-to-ssrs', 'rdl-datasets', 'rdl-inspector', 'plan-reader', 'schema-map', 'sql-checker', 'ontrack-builder', 'query-erd', 'workflow-viewer', 'flowchart', 'project-planner', 'erd-builder']);
 
 export function tools() {
   return window.TOOLS || [];

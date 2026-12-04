@@ -13,6 +13,7 @@ window.TOOL_ICONS = {
   "rdl-inspector": '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4.5"/><path d="M14 3v6h6v2.5"/><circle cx="16" cy="16.5" r="3.2"/><path d="M18.4 18.9L21 21.5"/>',
   "ssrs-expressions": '<path d="M8.5 20c2 0 2.6-1.4 3-3.8l1.6-8.4c.4-2.4 1-3.8 3-3.8"/><path d="M8 10.5h7"/><path d="M15.5 13.5l5 5.5M20.5 13.5l-5 5.5"/>',
   "excel-to-ssrs": '<rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 7v3.5M10 7v5M14 7v3.5M18 7v5"/>',
+  "erd-builder": '<rect x="2.5" y="3" width="8.5" height="8" rx="1.2"/><path d="M2.5 6h8.5"/><rect x="13" y="13" width="8.5" height="8" rx="1.2"/><path d="M13 16h8.5"/><path d="M11 8h2.5a1.5 1.5 0 0 1 1.5 1.5V13"/><path d="M13 11.2l2 1.8 2-1.8"/>',
   "flowchart": '<rect x="7" y="2" width="10" height="5" rx="2.5"/><path d="M12 7v2.5"/><path d="M12 9.5l5 3.5-5 3.5-5-3.5z"/><path d="M17 13h2.5V19H14.5"/><rect x="5" y="17" width="9.5" height="4.5" rx="1"/>',
   "project-planner": '<rect x="4" y="3.5" width="16" height="18" rx="2"/><path d="M9 3.5V2h6v1.5"/><path d="M8 9.5l1.5 1.5L12 8.5M8 15l1.5 1.5L12 14"/><path d="M14 10h3M14 15.5h3"/>',
   "sql-notes": '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 12.5h8M8 16h5"/>',
@@ -80,6 +81,9 @@ window.TOOLS = [
   { cat: "Reporting", icon: "XL", name: "Excel to SSRS Width Converter", path: "tools/excel-to-ssrs/index.html", svg: "excel-to-ssrs",
     desc: "Excel column widths and row heights to cm / in / px for SSRS, based on the workbook's default font.",
     tags: ["SSRS", "Excel"] },
+  { cat: "Diagrams", icon: "ER", name: "ERD Builder", path: "tools/erd-builder/index.html", svg: "erd-builder",
+    desc: "Build your own ERD from a short list of tables, columns and links, then drag boxes into place. Import CREATE TABLE, Mermaid or Schema Map tables; export SVG, PDF, PNG, Mermaid or SQL.",
+    tags: ["ERD", "entity relationship", "diagram", "tables", "schema", "data model", "crow's foot", "mermaid", "create table"] },
   { cat: "Diagrams", icon: "FC", name: "Flowchart Builder", path: "tools/flowchart/index.html", svg: "flowchart",
     desc: "Draw process maps with swimlanes, decisions and connectors, or build one from a list of steps. Export to SVG, PDF, PNG or Mermaid.",
     tags: ["flowchart", "process", "visio", "diagram", "swimlane", "map"] },
@@ -92,8 +96,14 @@ window.TOOLS = [
 ];
 
 // ---- Version and changelog (newest first). Bump BITK_VERSION and add an entry for each release. ----
-window.BITK_VERSION = "2.0.0";
+window.BITK_VERSION = "2.1.0";
 window.CHANGELOG = [
+  { v: "2.1.0", date: "4 Dec 2026", title: "ERD Builder", items: [
+    "New: ERD Builder. Write tables, columns and links as short text, drag the boxes into place, colour tables and add notes. Crow's foot ends show many to one, one to one and many to many",
+    "ERD Builder imports CREATE TABLE scripts (with primary and foreign keys), Mermaid erDiagram text and tables from your Schema Map; exports SVG, PDF, PNG, Mermaid and CREATE TABLE SQL, and saves to a file you can share",
+    "Query ERD: new Title option. It's printed at the top of SVG, PDF and PNG downloads and used as the file name. Left blank, it's read from the query's notes block or a \"-- Title:\" comment",
+    "Query ERD: Open in ERD Builder copies the diagram over so you can rearrange it, add tables and mark how tables relate"
+  ] },
   { v: "2.0.0", date: "3 Dec 2026", title: "Rebuilt in Ember", items: [
     "The whole site is rebuilt as one Ember app using the Canon UI kit (delphicanon), so every tool shares the same controls, switches, menus and dialogs",
     "Same addresses, same tools and your saved data carries over: projects, flowcharts, Ontrack pages and settings stay in this browser as before",

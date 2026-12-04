@@ -627,3 +627,18 @@ dialog.pp-dlg button { border-radius: 0; }
 .brand .bt a:hover { text-decoration: underline; }
 .brand .bt a.bs:hover { color: var(--link); }
 .sidefoot a { color: inherit; }
+/* ERD Builder */
+.ember-tool .eb-legend { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); padding: 8px 16px; background: var(--card); border-bottom: 1px solid var(--rule); }
+.ember-tool .eb-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.ember-tool .eb-legend svg path { fill: none; stroke: var(--muted); stroke-width: 2; }
+.ember-tool .eb-legend b { color: var(--text); font-size: 11px; }
+.ember-tool .eb-canvas { touch-action: none; user-select: none; }
+.ember-tool .eb-canvas .tbl { cursor: grab; }
+.ember-tool .eb-canvas .tbl:active { cursor: grabbing; }
+.ember-tool .eb-canvas .tbl:hover rect.box { stroke: var(--accent-2); }
+.ember-tool .eb-sel { padding: 10px 16px; border-top: 1px solid var(--rule); font-size: 13px; background: var(--card); }
+.ember-tool .eb-sel .mono { font-size: 12px; margin-top: 3px; }
+.ember-tool .eb-pick { max-height: 46vh; overflow: auto; padding: 6px 16px; border-top: 1px solid var(--rule); }
+.ember-tool .eb-pick label { display: flex; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+.ember-tool .eb-pick label.on { background: var(--tint); }
+.ember-tool .eb-pick .muted { margin-left: auto; font-size: 12px; }
