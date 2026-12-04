@@ -175,7 +175,7 @@ export default class ProjectPlanner extends Component {
   stop = (e) => e.stopPropagation();
 
   <template>
-    <ToolPage @title="Project Planner" @steps={{13}} class="wide pp-tool">
+    <ToolPage @title="Project Planner" @steps={{14}} class="wide pp-tool">
       <:lead>Plan and track projects: tasks on a board, notes and decisions, and a risks &amp; issues log. Saved in this browser, and to a folder on your PC (for example inside a GitHub repo) or straight to GitHub.</:lead>
       <:howto>
         <ol>
@@ -184,6 +184,7 @@ export default class ProjectPlanner extends Component {
           <li><strong>Sub-tasks</strong>: click the ▸ next to a task to show or add its sub-tasks (type and press Enter), or add them in the task's edit box. The task shows how many are done (☑ 1/3). In Markdown, indent checkboxes under a task: <code>&nbsp;&nbsp;- [ ] Run through VM setup</code>.</li>
           <li><strong>Board</strong>: drag cards between To do, Doing, Blocked and Done. Click any task, note or risk to edit it.</li>
           <li><strong>Write-ups</strong> drafts a status update, project brief, closure report or README from the project: red/amber/green status with reasons, and a finish-date forecast based on how fast tasks have actually been getting done. Edit it, then copy, download or save it into the project's <code>docs</code> folder (or GitHub). <em>Copy prompt</em> wraps the project data into a prompt for Claude, ChatGPT, Copilot, Gemini or any other AI chat; tick <em>Short version</em> if a tool says it's too long.</li>
+          <li><strong>Docs</strong>: Markdown pages kept with the project, such as execution notes, runbooks, how-tos and meeting notes. Start from a template (execution notes has before-you-start checks, steps, checks, roll back and outcome), write on the left, see the preview on the right. <em>Add timestamp</em> drops in the date and time for logging each step as you go. History keeps earlier versions. Saved to the folder / GitHub as <code>pages/*.md</code>; edit them there and <em>Reload from folder</em> brings the changes in.</li>
           <li><strong>SQL</strong>: keep the project's queries together, with a database, tags and a description. Send one to the SQL Checker or Query ERD in a click, or use <em>Save to project</em> in the SQL Checker. History keeps earlier versions. Saved to the folder / GitHub as <code>sql/*.sql</code>; if you edit or add .sql files there (SSMS, VS Code, git pull), <em>Reload from folder</em> brings the changes in.</li>
           <li><strong>Diagrams</strong>: attach process maps from the <a href="../flowchart/">Flowchart Builder</a> (or use <em>Add to project…</em> there). They stay linked, so edits in the builder show up here; they're saved with the project as <code>diagrams/*.svg</code> and <code>.flow.json</code>, shown in the README, and included in AI prompts as Mermaid text.</li>
           <li><strong>Copy as Markdown</strong> gives you the whole project as text to paste back into a chat, email or README.</li>

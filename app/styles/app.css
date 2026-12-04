@@ -649,3 +649,15 @@ dialog.pp-dlg button { border-radius: 0; }
 /* Project Planner: text boxes scroll (the site-wide textarea rule hides it); SQL box fits the window */
 .pp-tool textarea { overflow-y: auto; }
 .pp-tool .qed textarea.sqlbox { height: max(340px, calc(100vh - 300px)); resize: vertical; }
+
+/* Project Planner Docs tab */
+.pp-tool .pgdocs textarea { height: max(420px, calc(100vh - 330px)); min-height: 0; resize: vertical; }
+.pp-tool .pgdocs .prev { max-height: max(420px, calc(100vh - 330px)); }
+.pp-tool .pgdocs.noprev { grid-template-columns: minmax(0, 1fr); }
+.pp-tool .pgdocs.noprev .prev { display: none; }
+.pp-tool .prev pre { background: var(--panel); border: 1px solid var(--border); padding: 8px 10px; overflow: auto; font-size: 12.5px; }
+.pp-tool .prev ol { padding-left: 22px; }
+.pp-tool #gTpl { min-height: 0; padding: 4px 8px; }
+/* Planner tabs stay on one row; on a narrow window the row scrolls sideways */
+.ember-tool .pp-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.ember-tool .pp-tabs button { padding: 0 12px; white-space: nowrap; }

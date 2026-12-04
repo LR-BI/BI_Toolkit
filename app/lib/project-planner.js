@@ -26,6 +26,8 @@ function mountInner(hooks, __on) {
   function late(t) { return t.due && t.status !== "done" && t.due < today(); }
   function qname(q) { return q.file || slug(q.name || "query") + "-" + q.id.slice(-4); } // preview only; fixed on first save
   function qfile(q) { if (!q.file) q.file = slug(q.name || "query") + "-" + q.id.slice(-4); return q.file; }
+  function pgname(g) { return g.file || slug(g.name || "doc") + "-" + g.id.slice(-4); } // preview only; fixed on first save
+  function pgfile(g) { if (!g.file) g.file = slug(g.name || "doc") + "-" + g.id.slice(-4); return g.file; }
   function dfile(d) { if (!d.file) d.file = slug(d.name) + "-" + d.id.slice(-4); return d.file; }
   function blank(name) {
     return { bitkProject: 1, id: id("p"), name: name || "New project", status: "Planning", owner: "", start: today(), due: "", summary: "", folder: "",
@@ -78,6 +80,7 @@ function mountInner(hooks, __on) {
     if (dec.length) { L.push("## Decisions", ""); dec.forEach(function (n) { L.push("- **" + n.date + "**: " + n.title + (n.body ? " — " + n.body.replace(/\n+/g, " ") : "")); }); L.push(""); }
     if (other.length) { L.push("## Notes", ""); other.forEach(function (n) { L.push("### " + n.date + " · " + n.title + (n.kind === "meeting" ? " (meeting)" : ""), "", n.body || "", ""); }); }
     if ((p.queries || []).length) { L.push("## SQL", ""); p.queries.forEach(function (q) { L.push("- [" + q.name + "](sql/" + qfile(q) + ".sql)" + (q.db ? " · " + q.db : "") + (q.desc ? ": " + q.desc.replace(/\n+/g, " ") : "")); }); L.push(""); }
+    if ((p.pages || []).length) { L.push("## Docs", ""); p.pages.forEach(function (g) { L.push("- [" + g.name + "](pages/" + pgfile(g) + ".md)" + (g.tags ? " · " + g.tags : "")); }); L.push(""); }
     if ((p.screens || []).length) { L.push("## Screen Designer screens", ""); p.screens.forEach(function (sc) { L.push("- [" + sc.name + "](screens/" + sfile(sc) + ".uafx)" + (sc.title ? ": " + sc.title : "") + (sc.notes ? " · " + sc.notes.replace(/\n+/g, " ") : "")); }); L.push(""); }
     if ((p.diagrams || []).length) { L.push("## Diagrams", ""); p.diagrams.forEach(function (d) { L.push("![" + d.name + "](diagrams/" + dfile(d) + ".svg)", ""); }); }
     L.push("_Saved from BI Toolkit Project Planner, " + new Date().toISOString().slice(0, 16).replace("T", " ") + "_");
@@ -104,7 +107,7 @@ function mountInner(hooks, __on) {
         flushNote(); lastTask = null;
         var h = m[2].replace(/\(.*?\)\s*$/, "").trim(), hl = h.toLowerCase();
         if (/^(risks?|issues?|raid|risks?\s*(&|and)\s*issues?|assumptions?|dependenc)/.test(hl)) { section = "raid:" + (/issue/.test(hl) && !/risk/.test(hl) ? "Issue" : /assum/.test(hl) ? "Assumption" : /depend/.test(hl) ? "Dependency" : "Risk"); return; }
-        if (/^diagrams?$|^sql$|^queries$|^sql queries$/.test(hl)) { section = "skip"; return; }
+        if (/^diagrams?$|^sql$|^queries$|^sql queries$|^docs$/.test(hl)) { section = "skip"; return; }
         if (/^decisions?/.test(hl)) { section = "decision"; return; }
         if (/^(notes?|meeting)/.test(hl)) { section = "notes"; return; }
         if (/^(summary|overview|goal|goals|background|scope|aim|aims|objective)/.test(hl)) { section = "summary"; return; }
@@ -156,13 +159,18 @@ function mountInner(hooks, __on) {
 
   // ---------- tiny Markdown renderer (notes, summary) ----------
   function md(s) {
-    var out = [], list = false;
+    var out = [], list = false, code = null;
+    function endList() { if (list) { out.push(list === "ol" ? "</ol>" : "</ul>"); list = false; } }
     String(s || "").split("\n").forEach(function (l) {
+      // ``` code blocks are shown as typed
+      if (/^\s*```/.test(l)) { if (code) { out.push("<pre><code>" + esc(code.join("\n")) + "</code></pre>"); code = null; } else { endList(); code = []; } return; }
+      if (code) { code.push(l); return; }
       var m, h = esc(l)
         .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>")
         .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-      if ((m = /^\s*[-*+]\s+(?:\[([ xX])\]\s*)?(.*)$/.exec(h))) { if (!list) { out.push("<ul>"); list = true; } out.push("<li>" + (m[1] ? (m[1] === " " ? "☐ " : "☑ ") : "") + m[2] + "</li>"); return; }
-      if (list) { out.push("</ul>"); list = false; }
+      if ((m = /^\s*[-*+]\s+(?:\[([ xX])\]\s*)?(.*)$/.exec(h))) { if (list !== "ul") { endList(); out.push("<ul>"); list = "ul"; } out.push("<li>" + (m[1] ? (m[1] === " " ? "☐ " : "☑ ") : "") + m[2] + "</li>"); return; }
+      if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(h))) { if (list !== "ol") { endList(); out.push("<ol>"); list = "ol"; } out.push("<li>" + m[1] + "</li>"); return; }
+      endList();
       if (/^\s*\|.*\|\s*$/.test(h)) {
         var cells = h.trim().replace(/^\||\|$/g, "").split("|").map(function (c) { return c.trim(); });
         if (cells.every(function (c) { return /^:?-{2,}:?$/.test(c); })) return;
@@ -176,7 +184,8 @@ function mountInner(hooks, __on) {
       if ((m = /^(#{1,4})\s+(.*)$/.exec(h))) { out.push("<h" + (m[1].length + 2) + ">" + m[2] + "</h" + (m[1].length + 2) + ">"); return; }
       if (h.trim()) out.push("<p>" + h + "</p>");
     });
-    if (list) out.push("</ul>");
+    if (code) out.push("<pre><code>" + esc(code.join("\n")) + "</code></pre>");
+    endList();
     if (/<\/tr>$/.test(out[out.length - 1] || "")) out.push("</table>");
     return out.join("");
   }
@@ -190,7 +199,7 @@ function mountInner(hooks, __on) {
     var p = P(), B = $("tabBody"); if (!B) return;
     B.innerHTML = "";
     if (!p) return;
-    ({ overview: vOverview, tasks: vTasks, board: vBoard, notes: vNotes, raid: vRaid, sql: vSql, diagrams: vDiagrams, screens: vScreens, docs: vDocs })[tab](B, p);
+    ({ overview: vOverview, tasks: vTasks, board: vBoard, notes: vNotes, raid: vRaid, sql: vSql, pages: vPages, diagrams: vDiagrams, screens: vScreens, docs: vDocs })[tab](B, p);
   }
 
   function vOverview(B, p) {
@@ -471,6 +480,7 @@ function mountInner(hooks, __on) {
       if (dec.length) { L.push("", "## Decision log", "", "| Date | Decision | Why |", "|---|---|---|"); dec.forEach(function (x) { L.push("| " + x.date + " | " + x.title + " | " + (x.body || "").replace(/\n+/g, " ").replace(/\|/g, "/") + " |"); }); }
       var kr = p.raid.filter(function (r) { return r.status !== "Closed"; });
       if (kr.length) { L.push("", "## Known issues and risks", ""); kr.forEach(function (r) { L.push("- " + r.type + ": " + r.title); }); }
+      if ((p.pages || []).length) { L.push("", "## Docs", ""); p.pages.forEach(function (g) { L.push("- [" + g.name + "](../pages/" + pgfile(g) + ".md)" + (g.tags ? " · " + g.tags : "")); }); }
       if ((p.queries || []).length) { L.push("", "## SQL", "", "| Query | Database | What it does |", "|---|---|---|"); p.queries.forEach(function (q) { L.push("| [" + q.name + "](../sql/" + qfile(q) + ".sql) | " + (q.db || "") + " | " + (q.desc || "").replace(/\n+/g, " ").replace(/\|/g, "/") + " |"); }); }
       if ((p.diagrams || []).length) { L.push("", "## Diagrams", ""); p.diagrams.forEach(function (d) { L.push("![" + d.name + "](../diagrams/" + dfile(d) + ".svg)"); }); }
       L.push("", "## Links", "", lk.length ? lk.map(function (u) { return "- " + u; }).join("\n") : TODO("report server paths, repo, documentation"));
@@ -804,6 +814,111 @@ function mountInner(hooks, __on) {
     drawList(); drawEd();
   }
 
+
+  // ---------- Docs: Markdown pages kept with the project (execution notes, runbooks, how-tos) ----------
+  var selG = null, gSearch = "", gPrev = true, diskPg = {};
+  var PAGE_TPL = {
+    blank: ["Blank page", function () { return ""; }],
+    exec: ["Execution notes", function (p) { return "# Execution notes: " + p.name + "\n\n**Run on:** " + today() + "  \n**Environment:** TEST / LIVE  \n**Run by:** " + (p.owner ? "@" + p.owner : "") + "\n\n## Before you start\n- [ ] Backup / snapshot taken\n- [ ] Change approved\n- [ ] Users told\n\n## Steps\n1. \n2. \n3. \n\n## Checks\n- [ ] Row counts match\n- [ ] Spot-check a few records\n\n## Roll back\nHow to undo it if something goes wrong.\n\n## Outcome\nWhat happened, timings, anything odd.\n"; }],
+    runbook: ["Runbook", function (p) { return "# Runbook: " + p.name + "\n\n## What this is for\n\n## When to run it\n\n## Steps\n1. \n2. \n\n## If it fails\n\n## Who to contact\n"; }],
+    meeting: ["Meeting notes", function () { return "# Meeting: \n\n**Date:** " + today() + "  \n**Who:** \n\n## Agenda\n- \n\n## Notes\n\n## Actions\n- [ ] \n"; }]
+  };
+  function titleOf(text, fallback) { var m = /^#\s+(.+)/m.exec(text || ""); return m ? m[1].trim().slice(0, 80) : String(fallback || "New doc").replace(/[-_]+/g, " "); }
+  function pgHist(g) {
+    g.hist = g.hist || [];
+    var last = g.hist[g.hist.length - 1];
+    if (g.md && (!last || last.md !== g.md)) { g.hist.push({ at: g.updated || new Date().toISOString(), md: g.md }); if (g.hist.length > 30) g.hist.splice(0, g.hist.length - 30); }
+  }
+  function newPage(p, name, text, extra) {
+    var now = new Date().toISOString(), g = Object.assign({ id: id("g"), name: name || "New doc", tags: "", md: text || "", created: now, updated: now, hist: [] }, extra || {});
+    p.pages = p.pages || []; p.pages.push(g); return g;
+  }
+  function vPages(B, p) {
+    var gs = p.pages || [];
+    if (selG && !gs.some(function (g) { return g.id === selG; })) selG = null;
+    if (!selG && gs.length) selG = gs.slice().sort(function (a, b) { return (b.updated || "").localeCompare(a.updated || ""); })[0].id;
+    B.innerHTML = '<div class="filters"><select id="gTpl" aria-label="Start from">' + Object.keys(PAGE_TPL).map(function (k) { return '<option value="' + k + '"' + (k === "exec" ? " selected" : "") + ">" + PAGE_TPL[k][0] + "</option>"; }).join("") + '</select><button class="primary" id="gNew">New doc</button><button id="gImp">Import .md files</button><input type="file" id="gFile" accept=".md,.markdown,.txt" multiple hidden>' +
+      '<span class="hint">Execution notes, runbooks, how-tos: any Markdown you want kept with the project. Saved as <code>pages/*.md</code> when you save to a folder or GitHub. You can also drop .md files here.</span></div>' +
+      (gs.length ? '<div class="sqlw"><div class="qlist"><input type="search" id="gFind" placeholder="Search name, tag or text" value="' + esc(gSearch) + '"><div id="gItems"></div></div><div class="qed" id="gEd"></div></div>'
+        : '<div class="empty">No docs yet. Pick a starting point and click <strong>New doc</strong>, or import .md files.</div>');
+    $("gNew").addEventListener("click", function () {
+      var t = PAGE_TPL[$("gTpl").value] || PAGE_TPL.blank, text = t[1](p), g = newPage(p, text ? titleOf(text) : "New doc", text); selG = g.id; touch(p); render(); var n = $("gName"); if (n) { n.focus(); n.select(); } });
+    $("gImp").addEventListener("click", function () { $("gFile").click(); });
+    function importFiles(files) {
+      var left = files.length, last = null;
+      Array.prototype.forEach.call(files, function (f) {
+        var r = new FileReader();
+        r.onload = function () {
+          var base = f.name.replace(/\.(md|markdown|txt)$/i, ""), fn = slug(base), taken = (p.pages || []).some(function (x) { return x.file === fn; });
+          last = newPage(p, titleOf(r.result, base), r.result, taken ? {} : { file: fn }); if (!--left) { selG = last.id; touch(p); render(); } };
+        r.readAsText(f);
+      });
+    }
+    $("gFile").addEventListener("change", function () { importFiles(this.files); this.value = ""; });
+    B.addEventListener("dragover", function (e) { if (e.dataTransfer && Array.prototype.some.call(e.dataTransfer.items || [], function (i) { return i.kind === "file"; })) e.preventDefault(); });
+    B.addEventListener("drop", function (e) { var fl = Array.prototype.filter.call(e.dataTransfer.files || [], function (f) { return /\.(md|markdown|txt)$/i.test(f.name); }); if (fl.length) { e.preventDefault(); importFiles(fl); } });
+    if (!gs.length) return;
+    function drawList() {
+      var t = gSearch.toLowerCase();
+      $("gItems").innerHTML = gs.filter(function (g) { return !t || (g.name + " " + g.tags + " " + g.md).toLowerCase().indexOf(t) >= 0; })
+        .sort(function (a, b) { return (b.updated || "").localeCompare(a.updated || ""); })
+        .map(function (g) { return '<button class="qi' + (g.id === selG ? " on" : "") + '" data-g="' + g.id + '"><b>' + esc(g.name) + "</b><span>" + esc([g.tags, fmtDate((g.updated || "").slice(0, 10))].filter(Boolean).join(" · ")) + "</span></button>"; }).join("") || '<p class="hint" style="padding:6px">No matches.</p>';
+      $("gItems").querySelectorAll("[data-g]").forEach(function (b) { b.addEventListener("click", function () { selG = b.getAttribute("data-g"); drawList(); drawEd(); }); });
+    }
+    $("gFind").addEventListener("input", function () { gSearch = this.value; drawList(); });
+    var saveGT;
+    function drawEd() {
+      var g = gs.filter(function (x) { return x.id === selG; })[0], E = $("gEd"); if (!g) { E.innerHTML = ""; return; }
+      E.innerHTML = '<div class="fg"><div><label>Name</label><input id="gName" value="' + esc(g.name) + '"></div><div><label>File</label><input value="pages/' + esc(pgname(g)) + '.md" readonly title="Name of the file in the project folder / GitHub. It stays the same if you rename the doc, so git history isn\'t broken."></div>' +
+        '<div class="full"><label>Tags</label><input id="gTags" value="' + esc(g.tags) + '" placeholder="e.g. execution, LIVE run, handover"></div></div>' +
+        '<div class="qbar"><button id="gPrevB" aria-pressed="' + gPrev + '">' + (gPrev ? "Hide preview" : "Show preview") + '</button><button id="gCopy">Copy</button><button id="gDl">Download .md</button><button id="gStamp" title="Add today\'s date and time as a new line, for logging each step">Add timestamp</button>' +
+        '<select id="gHist" title="Earlier versions saved here"><option value="">History (' + (g.hist || []).length + ")</option>" + (g.hist || []).slice().reverse().map(function (h, i) { return '<option value="' + ((g.hist.length - 1) - i) + '">' + esc(h.at.slice(0, 16).replace("T", " ")) + " · " + h.md.length + " chars</option>"; }).join("") + "</select>" +
+        '<button id="gDup">Duplicate</button><button id="gDel">Delete</button><span class="saved" id="gSaved">Saved ' + esc((g.updated || "").slice(0, 16).replace("T", " ")) + "</span></div>" +
+        '<div class="docs pgdocs' + (gPrev ? "" : " noprev") + '"><textarea id="gMd" spellcheck="true" aria-label="Markdown" placeholder="# Heading&#10;&#10;Write in Markdown: ## headings, - lists, - [ ] checkboxes, **bold**, `code`, ```sql blocks```">' + esc(g.md) + '</textarea><div class="prev md" id="gPrevBox"></div></div>';
+      var ta = $("gMd"), before = g.md;
+      function prev() { if (gPrev) $("gPrevBox").innerHTML = md(ta.value); }
+      prev();
+      function changed(field, v) {
+        g[field] = v; clearTimeout(saveGT);
+        $("gSaved").textContent = "Saving…";
+        saveGT = setTimeout(function () { g.updated = new Date().toISOString(); touch(p); $("gSaved").textContent = "Saved " + g.updated.slice(11, 16); drawList(); }, 600);
+      }
+      $("gName").addEventListener("input", function () { changed("name", this.value.trim() || "Untitled doc"); });
+      $("gTags").addEventListener("input", function () { changed("tags", this.value.trim()); });
+      ta.addEventListener("focus", function () { before = g.md; });
+      ta.addEventListener("input", function () { changed("md", ta.value); prev(); });
+      ta.addEventListener("blur", function () { if (g.md !== before) { var keep = g.md; g.md = before; pgHist(g); g.md = keep; touch(p); } });
+      ta.addEventListener("keydown", function (e) {
+        if (e.key !== "Tab") return; e.preventDefault();
+        var a = ta.selectionStart, z = ta.selectionEnd, v = ta.value;
+        if (a === z && !e.shiftKey) { ta.value = v.slice(0, a) + "  " + v.slice(z); ta.selectionStart = ta.selectionEnd = a + 2; }
+        else { var ls = v.lastIndexOf("\n", a - 1) + 1, block = v.slice(ls, z), nb = e.shiftKey ? block.replace(/^ {1,2}/gm, "") : block.replace(/^/gm, "  "); ta.value = v.slice(0, ls) + nb + v.slice(z); ta.selectionStart = ls; ta.selectionEnd = ls + nb.length; }
+        changed("md", ta.value); prev();
+      });
+      function flash(b, t) { var o = b.textContent; b.textContent = t; setTimeout(function () { b.textContent = o; }, 1500); }
+      $("gPrevB").addEventListener("click", function () { gPrev = !gPrev; drawEd(); });
+      $("gCopy").addEventListener("click", function () { var b = this; (navigator.clipboard ? navigator.clipboard.writeText(g.md) : Promise.reject()).then(function () { flash(b, "Copied"); }, function () { ta.select(); document.execCommand("copy"); flash(b, "Copied"); }); });
+      $("gDl").addEventListener("click", function () { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([g.md], { type: "text/markdown" })); a.download = pgname(g) + ".md"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); });
+      $("gStamp").addEventListener("click", function () {
+        var d = new Date(), st = "**" + today() + " " + d.toTimeString().slice(0, 5) + "** ", a = ta.selectionStart, v = ta.value;
+        var ins = (a > 0 && v[a - 1] !== "\n" ? "\n" : "") + st;
+        ta.value = v.slice(0, a) + ins + v.slice(ta.selectionEnd); ta.focus(); ta.selectionStart = ta.selectionEnd = a + ins.length; changed("md", ta.value); prev();
+      });
+      $("gHist").addEventListener("change", function () {
+        if (this.value === "") return; var h = g.hist[+this.value];
+        if (confirm("Put back the version from " + h.at.slice(0, 16).replace("T", " ") + "? The current text is kept in History.")) { pgHist(g); g.md = h.md; g.updated = new Date().toISOString(); touch(p); drawEd(); }
+        else this.value = "";
+      });
+      $("gDup").addEventListener("click", function () { var c = newPage(p, g.name + " (copy)", g.md, { tags: g.tags }); selG = c.id; touch(p); render(); });
+      $("gDel").addEventListener("click", async function () {
+        if (!confirm("Delete \"" + g.name + "\" from this project?" + (dir && dirOK ? " Its .md file in the project folder is deleted too." : ""))) return;
+        if (dir && dirOK && p.folder) { try { var sub = await dir.getDirectoryHandle(p.folder), gd = await sub.getDirectoryHandle("pages"); await gd.removeEntry(pgfile(g) + ".md"); } catch (e) {} }
+        p.pages.splice(p.pages.indexOf(g), 1); selG = null; touch(p); render();
+      });
+    }
+    drawList(); drawEd();
+  }
+
   // ---------- diagrams (from the Flowchart Builder) ----------
   var FSTORE = "bitk.flow.v1";
   function flowStore() { try { var s = JSON.parse(localStorage.getItem(FSTORE) || "null"); return s && s.docs ? s : { cur: null, docs: {} }; } catch (e) { return { cur: null, docs: {} }; } }
@@ -1045,6 +1160,8 @@ function mountInner(hooks, __on) {
     await writeFile(sub, "README.md", toMarkdown(p));
     var qs = p.queries || [];
     if (qs.length) { var sq = await sub.getDirectoryHandle("sql", { create: true }); for (var qi = 0; qi < qs.length; qi++) { var qq = qs[qi]; if (diskSql[qq.id] !== qq.sql) { await writeFile(sq, qfile(qq) + ".sql", qq.sql || ""); diskSql[qq.id] = qq.sql; } } }
+    var gs = p.pages || [];
+    if (gs.length) { var gd = await sub.getDirectoryHandle("pages", { create: true }); for (var gi = 0; gi < gs.length; gi++) { var gg = gs[gi]; if (diskPg[gg.id] !== gg.md) { await writeFile(gd, pgfile(gg) + ".md", gg.md || ""); diskPg[gg.id] = gg.md; } } }
     var scs = p.screens || [];
     if (scs.length) { var sd = await sub.getDirectoryHandle("screens", { create: true }); for (var si = 0; si < scs.length; si++) { var key = scs[si].id + scs[si].updated; if (diskScr[scs[si].id] !== key) { await writeFile(sd, sfile(scs[si]) + ".uafx", scs[si].xml || ""); diskScr[scs[si].id] = key; } } }
     var ds = p.diagrams || [];
@@ -1080,11 +1197,30 @@ function mountInner(hooks, __on) {
     if (changed) { p.updated = new Date().toISOString(); dirty[p.id] = 1; }
     return changed;
   }
+  // .md files edited or added in the pages folder come back into the project
+  async function readPages(pdir, p) {
+    var gd; try { gd = await pdir.getDirectoryHandle("pages"); } catch (e) { return false; }
+    var changed = false; p.pages = p.pages || [];
+    for await (var e of gd.values()) {
+      if (e.kind !== "file" || !/\.md$/i.test(e.name)) continue;
+      var file = await e.getFile(), text = await file.text(), base = e.name.replace(/\.md$/i, "");
+      var g = p.pages.filter(function (x) { return pgfile(x) === base; })[0];
+      if (g) {
+        if (text !== g.md && file.lastModified > Date.parse(g.updated || 0) + 1000) { pgHist(g); g.md = text; diskPg[g.id] = text; g.updated = new Date(file.lastModified).toISOString(); changed = true; }
+        else diskPg[g.id] = text;
+      } else {
+        var ng = newPage(p, titleOf(text, base), text, { file: base, created: new Date(file.lastModified).toISOString(), updated: new Date(file.lastModified).toISOString() });
+        diskPg[ng.id] = text; changed = true;
+      }
+    }
+    if (changed) { p.updated = new Date().toISOString(); dirty[p.id] = 1; }
+    return changed;
+  }
   async function readFolder() {
     var n = 0;
     for await (var entry of dir.values()) {
       if (entry.kind !== "directory") continue;
-      try { var fh = await entry.getFileHandle("project.json"), txt = await (await fh.getFile()).text(), p = JSON.parse(txt); if (valid(p)) { p.folder = entry.name; if (mergeIn(p)) n++; if (await readSql(entry, db.projects[p.id])) n++; } } catch (e) {}
+      try { var fh = await entry.getFileHandle("project.json"), txt = await (await fh.getFile()).text(), p = JSON.parse(txt); if (valid(p)) { p.folder = entry.name; if (mergeIn(p)) n++; if (await readSql(entry, db.projects[p.id])) n++; if (await readPages(entry, db.projects[p.id])) n++; } } catch (e) {}
     }
     return n;
   }
@@ -1176,6 +1312,7 @@ function mountInner(hooks, __on) {
         if (await ghPut(ghPath(p, "project.json"), JSON.stringify(p, null, 2), msg)) n++;
         await ghPut(ghPath(p, "README.md"), toMarkdown(p), msg);
         for (var qj = 0; qj < (p.queries || []).length; qj++) { var qx = p.queries[qj]; await ghPut(ghPath(p, "sql/" + qfile(qx) + ".sql"), qx.sql || "", msg); }
+        for (var gk = 0; gk < (p.pages || []).length; gk++) { var gx = p.pages[gk]; await ghPut(ghPath(p, "pages/" + pgfile(gx) + ".md"), gx.md || "", msg); }
         for (var sj = 0; sj < (p.screens || []).length; sj++) { var sx = p.screens[sj]; await ghPut(ghPath(p, "screens/" + sfile(sx) + ".uafx"), sx.xml || "", msg); }
         for (var j = 0; j < (p.diagrams || []).length; j++) { var dg = p.diagrams[j], fn = dfile(dg); if (dg.svg) await ghPut(ghPath(p, "diagrams/" + fn + ".svg"), dg.svg, msg); await ghPut(ghPath(p, "diagrams/" + fn + ".flow.json"), JSON.stringify({ bitkFlow: 1, doc: dg.doc }, null, 1), msg); }
       }
@@ -1317,7 +1454,7 @@ function mountInner(hooks, __on) {
       head = {
         name: p.name, status: p.status, owner: p.owner || "", due: p.due ? fmtDate(p.due) : "", late: !!(p.due && p.due < today() && p.status !== "Done"),
         gh: p.ghAt ? ghWeb(p) || "" : "",
-        tabs: [["overview", "Overview", ""], ["tasks", "Tasks", openT], ["board", "Board", ""], ["notes", "Notes & decisions", p.notes.length], ["raid", "Risks & issues", openR], ["sql", "SQL", (p.queries || []).length], ["diagrams", "Diagrams", (p.diagrams || []).length], ["screens", "Screens", (p.screens || []).length], ["docs", "Write-ups", ""]]
+        tabs: [["overview", "Overview", ""], ["tasks", "Tasks", openT], ["board", "Board", ""], ["notes", "Notes & decisions", p.notes.length], ["raid", "Risks & issues", openR], ["sql", "SQL", (p.queries || []).length], ["pages", "Docs", (p.pages || []).length], ["diagrams", "Diagrams", (p.diagrams || []).length], ["screens", "Screens", (p.screens || []).length], ["docs", "Write-ups", ""]]
           .map(function (t) { return { id: t[0], name: t[1], n: t[2] === "" ? "" : String(t[2]), on: tab === t[0] }; })
       };
     }

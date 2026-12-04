@@ -88,16 +88,24 @@ window.TOOLS = [
     desc: "Draw process maps with swimlanes, decisions and connectors, or build one from a list of steps. Export to SVG, PDF, PNG or Mermaid.",
     tags: ["flowchart", "process", "visio", "diagram", "swimlane", "map"] },
   { cat: "Planning", icon: "PP", name: "Project Planner", path: "tools/project-planner/index.html", svg: "project-planner",
-    desc: "Plan projects with tasks, a Kanban board, notes & decisions and a risks/issues log. Import plans from Markdown; save to a folder or GitHub.",
-    tags: ["project", "plan", "tasks", "kanban", "raid", "risks", "issues", "decisions", "github", "uafx", "screen designer", "screens"] },
+    desc: "Plan projects with tasks, a Kanban board, notes & decisions, a risks/issues log, SQL and Markdown docs such as execution notes. Import plans from Markdown; save to a folder or GitHub.",
+    tags: ["project", "plan", "tasks", "kanban", "raid", "risks", "issues", "decisions", "github", "uafx", "screen designer", "screens", "docs", "markdown", "execution notes", "runbook"] },
   { cat: "Admin", icon: "PW", name: "Random Password Generator", path: "tools/password/index.html", svg: "password",
     desc: "Easy-to-read word + word + number + symbol passwords (pick colours, animals, tools, vehicles and more), one at a time or in a batch.",
     tags: ["accounts", "password"] }
 ];
 
 // ---- Version and changelog (newest first). Bump BITK_VERSION and add an entry for each release. ----
-window.BITK_VERSION = "2.2.0";
+window.BITK_VERSION = "2.3.0";
 window.CHANGELOG = [
+  { v: "2.3.0", date: "4 Dec 2026", title: "Project docs", items: [
+    "New: Docs tab in the Project Planner. Keep execution notes, runbooks, how-tos and meeting notes as Markdown with the project, with search, tags, a live preview and history",
+    "Start a doc from a template (Execution notes, Runbook, Meeting notes or blank); Add timestamp logs the date and time as you work through steps",
+    "Docs save with the project as pages/*.md in your project folder and on GitHub; .md files edited or added in the folder come back with Reload from folder",
+    "Markdown previews in the Planner now show numbered lists and ``` code blocks",
+    "Fix: typing in Project Planner forms kept losing the cursor after each letter",
+    "Fix: long text in boxes across all tools can be scrolled again"
+  ] },
   { v: "2.2.0", date: "4 Dec 2026", title: "Themes", items: [
     "New themes, each named after a place penguins live: Aurora (the original purple), Antarctica (sea ice and glacier blue), Galápagos (lava and sunset) and Aotearoa (fern, tussock and earth)",
     "Pick one under Aa › Theme in the top bar. Each has a light and a dark version, and the moon button still switches between them",
