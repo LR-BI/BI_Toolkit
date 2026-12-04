@@ -77,7 +77,7 @@ export default class AboutPage extends Component {
                 <li>Built with <a href="https://emberjs.com" target="_blank" rel="noopener">Ember</a>.</li>
                 <li>Fonts: Open Sans, Atkinson Hyperlegible, Lexend and OpenDyslexic, all under the SIL Open Font Licence (copies in <code>assets/fonts</code>).</li>
               </ul>
-              <p>Version {{this.ver}} · <a href="{{this.root}}changelog/index.html">What's new</a></p>
+              <p>Version {{this.ver}} · <a href="{{this.root}}changelog/">What's new</a></p>
             </div>
           </div>
         </div>

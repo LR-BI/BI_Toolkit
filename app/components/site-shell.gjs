@@ -58,6 +58,7 @@ export default class SiteShell extends Component {
   get page() {
     const r = this.router.currentRoute;
     if (r && r.name === 'about') return { name: 'About', desc: 'Who made this, and how to report a problem or suggest a tool' };
+    if (r && r.name === 'changelog') return { name: 'Changelog', desc: 'What changed in each version' };
     return (
       this.current || {
         name: 'Home',
@@ -231,13 +232,15 @@ export default class SiteShell extends Component {
     this.router.transitionTo('index');
     window.scrollTo(0, 0);
   };
-  goAbout = (e) => {
+  goAbout = (e) => this.goPage('about', e);
+  goChangelog = (e) => this.goPage('changelog', e);
+  goPage(route, e) {
     this.open = false;
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
-    this.router.transitionTo('about');
+    this.router.transitionTo(route);
     window.scrollTo(0, 0);
-  };
+  }
   toggleOpen = () => (this.open = !this.open);
   close = () => (this.open = false);
   cycleTheme = () => {
@@ -261,7 +264,7 @@ export default class SiteShell extends Component {
           <a class="bs" href="{{this.root}}about/" title="About, contact and bio" {{on "click" this.goAbout}}>Developed by LR</a>
         </span>
         {{#if this.ver}}
-          <a class="ver" href="{{this.root}}changelog/index.html" title="What's new: changelog">v{{this.ver}}</a>
+          <a class="ver" href="{{this.root}}changelog/" title="What's new: changelog" {{on "click" this.goChangelog}}>v{{this.ver}}</a>
         {{/if}}
       </div>
       <div class="sidesearch">

@@ -98,10 +98,11 @@ window.TOOLS = [
 // ---- Version and changelog (newest first). Bump BITK_VERSION and add an entry for each release. ----
 window.BITK_VERSION = "2.2.0";
 window.CHANGELOG = [
-  { v: "2.2.0", date: "4 Dec 2026", title: "Colour schemes", items: [
+  { v: "2.2.0", date: "4 Dec 2026", title: "Themes", items: [
     "New themes, each named after a place penguins live: Aurora (the original purple), Antarctica (sea ice and glacier blue), Galápagos (lava and sunset) and Aotearoa (fern, tussock and earth)",
     "Pick one under Aa › Theme in the top bar. Each has a light and a dark version, and the moon button still switches between them",
-    "The sidebar logo, home page title, tool icons and falling penguins follow the scheme",
+    "The sidebar logo, tab icon, home page title, tool icons and falling penguins follow the theme",
+    "The Changelog page moved into the app, so it follows your theme and reading options too",
     "Every page checked for text contrast in all four schemes, light and dark",
     "Release fix: the tool list and site styles are now fetched fresh after each release, so a new tool can't send you back to the home page"
   ] },

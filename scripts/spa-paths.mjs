@@ -17,7 +17,9 @@ for (const id of ids) {
   mkdirSync(`dist/tools/${id}`, { recursive: true });
   writeFileSync(`dist/tools/${id}/index.html`, html);
 }
-mkdirSync('dist/about', { recursive: true });
-writeFileSync('dist/about/index.html', html);
+for (const page of ['about', 'changelog']) {
+  mkdirSync(`dist/${page}`, { recursive: true });
+  writeFileSync(`dist/${page}/index.html`, html);
+}
 writeFileSync('dist/404.html', html);
 console.log(`spa-paths: ${ids.length} rebuilt tool page(s): ${ids.join(', ')}`);
