@@ -1,0 +1,115 @@
+/* Colour schemes, each named after a place penguins live. Picked under "Aa" in the top bar,
+   saved in this browser (bitk.palette) and set as <html data-palette="…"> before paint.
+   No data-palette = Aurora (the original purple, in style.css). Each scheme has a light and a dark set;
+   light/dark/auto still comes from the theme button. */
+
+/* Sidebar logo background, the same in light and dark */
+:root { --logo: #2e176d; }
+:root[data-palette="antarctica"] { --logo: #1d5d64; }
+:root[data-palette="galapagos"] { --logo: #a3000a; }
+:root[data-palette="aotearoa"] { --logo: #2f5700; }
+
+/* ---------- Antarctica: sea ice and glacier blue ---------- */
+:root[data-palette="antarctica"] {
+  --bg: #fbfdfd; --panel: #ecf4f5; --card: #fdfefe; --text: #10262a; --muted: #4a6367;
+  --border: #cfe0e1; --accent: #1d5d64; --accent-text: #ffffff; --accent-2: #3d898c;
+  --link: #1d5d64; --tint: #dde7e9; --tint-text: #12393d; --sb: #94c8c8; --sb-hover: #5fa6a8;
+  --side: #f4f9f9; --side-text: #12393d; --side-muted: #536d70; --side-on: #dde7e9;
+  --wm1: #5fa6a8; --wm2: #1d5d64; --wm3: #12393d;
+}
+:root[data-palette="antarctica"][data-theme="dark"] {
+  --bg: #0c1517; --panel: #132225; --card: #0f1a1c; --text: #e6f1f2; --muted: #9bb6b8;
+  --border: #24393c; --accent: #94c8c8; --accent-text: #0b2023; --accent-2: #5fa6a8;
+  --link: #b2cfd0; --tint: #1d3a3d; --tint-text: #cfe4e4; --sb: #3d898c; --sb-hover: #94c8c8;
+  --side: #101c1e; --side-text: #dde7e9; --side-muted: #8aa6a8; --side-on: #1d3a3d;
+  --wm1: #ecf4f5; --wm2: #b2cfd0; --wm3: #94c8c8;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="antarctica"]:not([data-theme="light"]) {
+    --bg: #0c1517; --panel: #132225; --card: #0f1a1c; --text: #e6f1f2; --muted: #9bb6b8;
+    --border: #24393c; --accent: #94c8c8; --accent-text: #0b2023; --accent-2: #5fa6a8;
+    --link: #b2cfd0; --tint: #1d3a3d; --tint-text: #cfe4e4; --sb: #3d898c; --sb-hover: #94c8c8;
+    --side: #101c1e; --side-text: #dde7e9; --side-muted: #8aa6a8; --side-on: #1d3a3d;
+    --wm1: #ecf4f5; --wm2: #b2cfd0; --wm3: #94c8c8;
+  }
+}
+
+/* ---------- Galápagos: lava, sunset and volcanic rock ---------- */
+:root[data-palette="galapagos"] {
+  --bg: #fffaf7; --panel: #fdf0ea; --card: #fffcfa; --text: #22080e; --muted: #6b4a4f;
+  --border: #f3d6cc; --accent: #a3000a; --accent-text: #ffffff; --accent-2: #c94f00;
+  --link: #a3000a; --tint: #fbdccd; --tint-text: #5c0010; --sb: #e45900; --sb-hover: #a40040;
+  --side: #fff5f0; --side-text: #5c0010; --side-muted: #7a5358; --side-on: #fbe0d2;
+  --wm1: #e45900; --wm2: #e20018; --wm3: #a40040;
+}
+:root[data-palette="galapagos"][data-theme="dark"] {
+  --bg: #10060a; --panel: #1c0c12; --card: #170a0f; --text: #f8e9e4; --muted: #c49c9e;
+  --border: #3d1a22; --accent: #ff7a33; --accent-text: #1a0505; --accent-2: #e45900;
+  --link: #ff9c66; --tint: #4a0f1c; --tint-text: #ffd0bd; --sb: #a40040; --sb-hover: #e45900;
+  --side: #160810; --side-text: #fbe0d2; --side-muted: #b8898e; --side-on: #4a0f1c;
+  --wm1: #ffb27a; --wm2: #ff7a33; --wm3: #e45900;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="galapagos"]:not([data-theme="light"]) {
+    --bg: #10060a; --panel: #1c0c12; --card: #170a0f; --text: #f8e9e4; --muted: #c49c9e;
+    --border: #3d1a22; --accent: #ff7a33; --accent-text: #1a0505; --accent-2: #e45900;
+    --link: #ff9c66; --tint: #4a0f1c; --tint-text: #ffd0bd; --sb: #a40040; --sb-hover: #e45900;
+    --side: #160810; --side-text: #fbe0d2; --side-muted: #b8898e; --side-on: #4a0f1c;
+    --wm1: #ffb27a; --wm2: #ff7a33; --wm3: #e45900;
+  }
+}
+
+/* ---------- Aotearoa (New Zealand): fern, tussock and earth ---------- */
+:root[data-palette="aotearoa"] {
+  --bg: #fdfcf6; --panel: #f3f0e1; --card: #fefdf9; --text: #1e2412; --muted: #565a45;
+  --border: #e0dcc2; --accent: #2f5700; --accent-text: #ffffff; --accent-2: #714f00;
+  --link: #2f5700; --tint: #dde8d8; --tint-text: #1f3a00; --sb: #ccc9ae; --sb-hover: #714f00;
+  --side: #faf8ee; --side-text: #1f3a00; --side-muted: #5b5e47; --side-on: #e6e1c5;
+  --wm1: #714f00; --wm2: #2f5700; --wm3: #1f3a00;
+}
+:root[data-palette="aotearoa"][data-theme="dark"] {
+  --bg: #12140c; --panel: #1b1e13; --card: #16190f; --text: #efecdc; --muted: #b3b39a;
+  --border: #33372a; --accent: #a8c97a; --accent-text: #142200; --accent-2: #c9a24a;
+  --link: #bfd2c2; --tint: #2a3a14; --tint-text: #e6e1c5; --sb: #714f00; --sb-hover: #a8c97a;
+  --side: #15180e; --side-text: #e6e1c5; --side-muted: #a3a38b; --side-on: #2a3a14;
+  --wm1: #e6e1c5; --wm2: #bfd2c2; --wm3: #a8c97a;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="aotearoa"]:not([data-theme="light"]) {
+    --bg: #12140c; --panel: #1b1e13; --card: #16190f; --text: #efecdc; --muted: #b3b39a;
+    --border: #33372a; --accent: #a8c97a; --accent-text: #142200; --accent-2: #c9a24a;
+    --link: #bfd2c2; --tint: #2a3a14; --tint-text: #e6e1c5; --sb: #714f00; --sb-hover: #a8c97a;
+    --side: #15180e; --side-text: #e6e1c5; --side-muted: #a3a38b; --side-on: #2a3a14;
+    --wm1: #e6e1c5; --wm2: #bfd2c2; --wm3: #a8c97a;
+  }
+}
+
+/* Home page wordmark follows the scheme */
+:root[data-palette] .wordmark, :root[data-palette][data-theme="dark"] .wordmark { background-image: linear-gradient(90deg, var(--wm1), var(--wm2) 55%, var(--wm3)); }
+@media (prefers-color-scheme: dark) { :root[data-palette]:not([data-theme="light"]) .wordmark { background-image: linear-gradient(90deg, var(--wm1), var(--wm2) 55%, var(--wm3)); } }
+
+/* Scheme picker in the "Aa" panel */
+.ro-pal { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+.ro-pal button { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; border: 0; border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule); padding: 9px 12px; min-height: 0; text-align: left; letter-spacing: 0; word-spacing: 0; background: var(--bg); }
+.ro-pal button:nth-child(2n) { border-right: 0; }
+.ro-pal .sw { display: flex; height: 14px; width: 100%; }
+.ro-pal .sw i { flex: 1; }
+.ro-pal .n { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.2; }
+.ro-pal .d { font: 400 11.5px/1.3 "Segoe UI", system-ui, sans-serif; font-stretch: 100%; color: var(--muted); }
+.ro-pal button.on { background: var(--tint); box-shadow: inset 4px 0 0 var(--accent); }
+.ro-pal button.on .n, .ro-pal button.on .d { color: var(--tint-text); }
+.ro-pop { max-height: calc(100vh - 70px); overflow: auto; }
+
+/* Home page tool icons */
+:root[data-palette="antarctica"] .ic.c1 { background: #ecf4f5; color: #12393d; }
+:root[data-palette="antarctica"] .ic.c2 { background: #b2cfd0; color: #0b2023; }
+:root[data-palette="antarctica"] .ic.c3 { background: #3d898c; color: #ffffff; }
+:root[data-palette="antarctica"] .ic.c4 { background: #1d5d64; color: #ffffff; }
+:root[data-palette="galapagos"] .ic.c1 { background: #fbdccd; color: #5c0010; }
+:root[data-palette="galapagos"] .ic.c2 { background: #e45900; color: #1a0505; }
+:root[data-palette="galapagos"] .ic.c3 { background: #a40040; color: #ffffff; }
+:root[data-palette="galapagos"] .ic.c4 { background: #10060a; color: #ffb27a; }
+:root[data-palette="aotearoa"] .ic.c1 { background: #e6e1c5; color: #1f3a00; }
+:root[data-palette="aotearoa"] .ic.c2 { background: #bfd2c2; color: #1e2412; }
+:root[data-palette="aotearoa"] .ic.c3 { background: #714f00; color: #ffffff; }
+:root[data-palette="aotearoa"] .ic.c4 { background: #2f5700; color: #ffffff; }

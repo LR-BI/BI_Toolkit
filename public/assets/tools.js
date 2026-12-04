@@ -96,8 +96,15 @@ window.TOOLS = [
 ];
 
 // ---- Version and changelog (newest first). Bump BITK_VERSION and add an entry for each release. ----
-window.BITK_VERSION = "2.1.0";
+window.BITK_VERSION = "2.2.0";
 window.CHANGELOG = [
+  { v: "2.2.0", date: "4 Dec 2026", title: "Colour schemes", items: [
+    "New colour schemes, each named after a place penguins live: Aurora (the original purple), Antarctica (sea ice and glacier blue), Galápagos (lava and sunset) and Aotearoa (fern, tussock and earth)",
+    "Pick one under Aa in the top bar. Each has a light and a dark version, and the moon button still switches between them",
+    "The sidebar logo, home page title, tool icons and falling penguins follow the scheme",
+    "Every page checked for text contrast in all four schemes, light and dark",
+    "Release fix: the tool list and site styles are now fetched fresh after each release, so a new tool can't send you back to the home page"
+  ] },
   { v: "2.1.0", date: "4 Dec 2026", title: "ERD Builder", items: [
     "New: ERD Builder. Write tables, columns and links as short text, drag the boxes into place, colour tables and add notes. Crow's foot ends show many to one, one to one and many to many",
     "ERD Builder imports CREATE TABLE scripts (with primary and foreign keys), Mermaid erDiagram text and tables from your Schema Map; exports SVG, PDF, PNG, Mermaid and CREATE TABLE SQL, and saves to a file you can share",

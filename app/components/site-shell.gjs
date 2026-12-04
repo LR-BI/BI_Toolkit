@@ -254,7 +254,7 @@ export default class SiteShell extends Component {
     <aside class="sidebar" {{this.frame}} {{this.fitSide}} {{this.nameControls}} {{this.bodyState this.mini this.open}}>
       <div class="brand">
         <a class="bhome" href={{this.root}} aria-label="BI Toolkit home" {{on "click" this.goHome}}>
-          <img class="logo" src="{{this.root}}assets/favicon.svg" alt="" />
+          <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" style="fill:var(--logo)" /><path d="M 32.51 5.88 c -6.12 0 -10.48 5.6 -10.48 14.56 v 6.72 c -3.49 5.6 -5.24 12.32 -5.24 19.04 0 7.84 3.49 12.32 10.480 12.32 h 10.48 c 5.24 0 7.86 -4.48 7.86 -11.2 0 -7.84 -2.62 -14.56 -6.12 -20.16 v -5.6 C 39.5 12.6 38.63 5.88 32.51 5.88 z" fill="#ffffff" /><path d="M38.38 14.62l10.08 3.92-10.08 3.36z" fill="#ffffff" /><path d="M 22.03 30.52 c -5.24 5.6 -8.74 13.44 -8.74 21.28 0 1.12 0.87 1.12 1.75 1.12 4.37 -2.24 7.86 -7.840 9.61 -13.44 z" fill="#ffffff" stroke-width="2.46" stroke-linejoin="round" style="stroke:var(--logo)" /><circle cx="33.39" cy="14.84" r="3.14" style="fill:var(--logo)" /></svg>
         </a>
         <span class="bt">
           <a class="bn" href={{this.root}} {{on "click" this.goHome}}>BI Toolkit</a>

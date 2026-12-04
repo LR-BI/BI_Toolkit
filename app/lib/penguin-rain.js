@@ -41,7 +41,8 @@ export function startRain() {
   function theme() {
     var t = document.documentElement.getAttribute("data-theme");
     var dark = t === "dark" || (!t && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
-    col = dark ? "#9e89ff" : "#765de5"; base = dark ? 0.34 : 0.28;
+    var cs = getComputedStyle(document.documentElement);
+    col = (cs.getPropertyValue(dark ? "--accent" : "--accent-2") || "").trim() || (dark ? "#9e89ff" : "#765de5"); base = dark ? 0.34 : 0.28;
   }
   var SCALES = [0.6, 0.75, 0.9, 1, 1.15], vw = 0, GUT = 10, MAXP = 70;
   // Penguins fall in columns, side by side, so none overlap: each column has one size and one speed
@@ -134,7 +135,7 @@ export function startRain() {
   function onScheme() { theme(); draw(); }
   window.addEventListener("resize", onResize);
   document.addEventListener("visibilitychange", onVis);
-  var mo = new MutationObserver(onScheme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  var mo = new MutationObserver(onScheme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-palette"] });
   var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null; if (mq && mq.addEventListener) mq.addEventListener("change", onScheme);
   return function () {
     stop(); clearTimeout(rt); cv.remove(); mo.disconnect();
