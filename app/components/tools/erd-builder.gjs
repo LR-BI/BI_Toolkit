@@ -331,6 +331,14 @@ export default class ErdBuilder extends Component {
   };
   close = () => (this.dlg = null);
   stop = (e) => e.stopPropagation();
+  // Esc closes the open window
+  escape = modifier(() => {
+    const k = (e) => {
+      if (e.key === 'Escape') this.close();
+    };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  });
   isDlg = (d) => this.dlg === d;
 
   <template>
@@ -421,8 +429,8 @@ export default class ErdBuilder extends Component {
 
         {{#if this.dlg}}
           {{! template-lint-disable no-invalid-interactive }}
-          <div class="fc-modal" role="dialog" aria-modal="true" {{on "click" this.close}}>
-            <div class="frame fc-dbox" {{on "click" this.stop}}>
+          <div class="fc-modal" role="dialog" aria-modal="true" {{this.escape}} {{on "click" this.close}}>
+            <div class="frame fc-dbox" {{on "click" this.stop}}><button type="button" class="dlg-x" aria-label="Close" title="Close (Esc)" {{on "click" this.close}}>✕</button>
               {{#if (this.isDlg "import")}}
                 <CanonHeading @text="Import tables" />
                 <p class="hint">Paste CREATE TABLE statements (primary and foreign keys are read too, including ALTER TABLE … ADD FOREIGN KEY) or a Mermaid diagram that starts with <code>erDiagram</code>.</p>

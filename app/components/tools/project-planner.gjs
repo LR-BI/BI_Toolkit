@@ -167,6 +167,10 @@ export default class ProjectPlanner extends Component {
     this.closeAll();
     fm.onDelete();
   };
+  closeDlg = () => {
+    const d = document.getElementById('dlg');
+    if (d && d.open) d.close();
+  };
   closeAll = () => {
     this.fm = null;
     this.mdOpen = false;
@@ -257,12 +261,12 @@ export default class ProjectPlanner extends Component {
           </section>
         </div>
 
-        <dialog class="pp-dlg" id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+        <dialog class="pp-dlg" id="dlg"><button type="button" class="dlg-x" aria-label="Close" title="Close (Esc)" {{on "click" this.closeDlg}}>✕</button><form method="dialog" id="dlgForm"></form></dialog>
 
         {{#if this.fm}}
           {{! template-lint-disable no-invalid-interactive }}
           <div class="fc-modal" role="dialog" aria-modal="true" aria-label={{this.fm.title}} {{on "click" this.closeAll}}>
-            <div class="frame fc-dbox" data-test-form {{on "click" this.stop}}>
+            <div class="frame fc-dbox" data-test-form {{on "click" this.stop}}><button type="button" class="dlg-x" aria-label="Close" title="Close (Esc)" {{on "click" this.closeAll}}>✕</button>
               <CanonHeading @text={{this.fm.title}} />
               <Remount @key={{this.gen}}>
                 <CanonRows>
@@ -306,7 +310,7 @@ export default class ProjectPlanner extends Component {
         {{#if this.mdOpen}}
           {{! template-lint-disable no-invalid-interactive }}
           <div class="fc-modal" role="dialog" aria-modal="true" aria-label="Import a Markdown plan" {{on "click" this.closeAll}}>
-            <div class="frame fc-dbox" data-test-md {{on "click" this.stop}}>
+            <div class="frame fc-dbox" data-test-md {{on "click" this.stop}}><button type="button" class="dlg-x" aria-label="Close" title="Close (Esc)" {{on "click" this.closeAll}}>✕</button>
               <CanonHeading @text="Import a Markdown plan" />
               <p class="hint">Paste a plan, e.g. from a Claude chat. <code># Title</code> names the project; other headings become phases; <code>- [ ]</code> and bullet lines become tasks (<code>@owner !high due:YYYY-MM-DD</code> work too). Sections headed Risks, Issues, Assumptions, Dependencies, Decisions, Notes or Summary go to their own places.</p>
               <Remount @key={{this.gen}}><CanonTextArea @value={{this.mdText}} @height={{300}} @placeholder={{this.mdPh}} @onChange={{this.setMd}} /></Remount>

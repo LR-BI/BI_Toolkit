@@ -553,6 +553,14 @@ export default class PrevisBuilder extends Component {
   };
   close = () => (this.dlg = null);
   stop = (e) => e.stopPropagation();
+  // Esc closes the open window
+  escape = modifier(() => {
+    const k = (e) => {
+      if (e.key === 'Escape') this.close();
+    };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  });
   isDlg = (d) => this.dlg === d;
   sandbox = SANDBOX;
   isSure = (k) => this.sure === k;
@@ -675,8 +683,8 @@ export default class PrevisBuilder extends Component {
 
         {{#if this.dlg}}
           {{! template-lint-disable no-invalid-interactive }}
-          <div class="fc-modal" role="dialog" aria-modal="true" {{on "click" this.close}}>
-            <div class="frame fc-dbox pv-dbox" {{on "click" this.stop}}>
+          <div class="fc-modal" role="dialog" aria-modal="true" {{this.escape}} {{on "click" this.close}}>
+            <div class="frame fc-dbox pv-dbox" {{on "click" this.stop}}><button type="button" class="dlg-x" aria-label="Close" title="Close (Esc)" {{on "click" this.close}}>✕</button>
               {{#if (this.isDlg "project")}}
                 <CanonHeading @text="Save to a project" />
                 {{#if this.projects.length}}

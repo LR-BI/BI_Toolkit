@@ -445,7 +445,7 @@ export default class Flowchart extends Component {
         {{#if this.dlg}}
           {{! template-lint-disable no-invalid-interactive }}
           <div class="fc-modal" role="dialog" aria-modal="true" {{on "click" this.close}}>
-            <div class="frame fc-dbox" {{on "click" this.stop}}>
+            <div class="frame fc-dbox" {{on "click" this.stop}}><button type="button" class="dlg-x" aria-label="Close" title="Close (Esc)" {{on "click" this.close}}>✕</button>
               {{#if (this.isDlg "text")}}
                 <CanonHeading @text="Build from text" />
                 <p class="hint">One step per line. Indent the branches under a question. This replaces the current diagram (Undo brings it back).</p>
