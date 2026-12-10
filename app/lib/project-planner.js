@@ -12,6 +12,20 @@ function mountInner(hooks, __on) {
   var $ = function (id) { return document.getElementById(id); };
   var STORE = "bitk.projects.v1", GHCFG = "bitk.projects.github";
   var STATUSES = ["Planning", "Active", "On hold", "Done"];
+  // Match the project status words people (or other tools) use to the four list groups
+  var STATUS_WORDS = {
+    Planning: /^(planning|planned|plan|not started|to ?do|backlog|new|proposed|idea|draft)$/,
+    Active: /^(active|in progress|in-progress|doing|ongoing|started|live|current|open|wip)$/,
+    "On hold": /^(on hold|on-hold|hold|paused|blocked|waiting|parked|deferred)$/,
+    Done: /^(done|complete|completed|closed|finished|delivered|cancelled|canceled)$/
+  };
+  function normStatus(st) {
+    var t = String(st || "").trim(), k = t.toLowerCase().replace(/[_]+/g, " ").replace(/\s+/g, " ");
+    if (!t) return "Planning";
+    for (var i = 0; i < STATUSES.length; i++) if (STATUS_WORDS[STATUSES[i]].test(k)) return STATUSES[i];
+    return t; // unknown: kept as written, listed in its own group
+  }
+  function tidyProject(p) { if (p) p.status = normStatus(p.status); return p; }
   var TSTAT = [["todo", "To do"], ["doing", "Doing"], ["blocked", "Blocked"], ["done", "Done"]];
   var PRI = ["High", "Medium", "Low"];
   var RAIDT = ["Risk", "Assumption", "Issue", "Dependency"];
@@ -37,7 +51,7 @@ function mountInner(hooks, __on) {
 
   // ---------- browser storage ----------
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s && s.projects) db = s; } catch (e) {}
+    try { var s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s && s.projects) { db = s; Object.keys(db.projects).forEach(function (k) { tidyProject(db.projects[k]); }); } } catch (e) {}
     if (!db.cur || !db.projects[db.cur]) db.cur = Object.keys(db.projects)[0] || null;
   }
   var saveT, dirty = {};
@@ -1074,7 +1088,7 @@ function mountInner(hooks, __on) {
   function editProject() {
     var p = P();
     form("Project details", [
-      { k: "name", l: "Name", full: 1, req: 1 }, { k: "status", l: "Status", t: "select", o: STATUSES }, { k: "owner", l: "Owner" },
+      { k: "name", l: "Name", full: 1, req: 1 }, { k: "status", l: "Status", t: "select", o: STATUSES.indexOf(p.status) < 0 && p.status ? STATUSES.concat([p.status]) : STATUSES }, { k: "owner", l: "Owner" },
       { k: "start", l: "Start", t: "date" }, { k: "due", l: "Due", t: "date" },
       { k: "summary", l: "Summary: goals, scope, stakeholders (Markdown)", t: "area", full: 1 }
     ], p, function (o) { Object.assign(p, o); touch(p); render(); }, function () {
@@ -1125,7 +1139,7 @@ function mountInner(hooks, __on) {
   };
   function valid(p) { return p && p.bitkProject && p.id && Array.isArray(p.tasks); }
   function mergeIn(p) {
-    p.notes = p.notes || []; p.raid = p.raid || [];
+    p.notes = p.notes || []; p.raid = p.raid || []; tidyProject(p);
     var mine = db.projects[p.id];
     if (mine && (mine.updated || "") > (p.updated || "")) return false;
     db.projects[p.id] = p; return true;
@@ -1367,7 +1381,7 @@ function mountInner(hooks, __on) {
     } catch (e) { $("ghList").innerHTML = '<p class="late">Couldn\'t read the repo: ' + esc(e.message) + "</p><p class=\"hint\">For a private repo you need a token (GitHub… button). Check the owner, repo, branch and folder.</p>"; return; }
     if (!rows.length) { $("ghList").innerHTML = '<p>No projects found in that folder yet. Save one with <strong>GitHub… → Save this project</strong>.</p>'; return; }
     function state(p) { var l = db.projects[p.id]; if (!l) return ["missing", "Not in this browser"]; var a = l.updated || "", b = p.updated || ""; return a === b ? ["same", "Same as this browser"] : b > a ? ["newer", "GitHub copy is newer"] : ["older", "This browser's copy is newer"]; }
-    function take(p) { p.ghAt = new Date().toISOString(); db.projects[p.id] = p; }
+    function take(p) { p.ghAt = new Date().toISOString(); tidyProject(p); db.projects[p.id] = p; }
     function draw() {
       rows.sort(function (a, b) { return (b.updated || "").localeCompare(a.updated || ""); });
       $("ghList").innerHTML = '<table class="pt"><tr><th>Project</th><th>Status</th><th>Last change</th><th>Here?</th><th></th></tr>' + rows.map(function (p, i) {
@@ -1434,7 +1448,7 @@ function mountInner(hooks, __on) {
     try {
       var nd = JSON.parse(text); if (!nd || !nd.projects) return;
       Object.keys(nd.projects).forEach(function (k) { if (!db.projects[k] || (nd.projects[k].updated || "") > (db.projects[k].updated || "")) dirty[k] = 1; });
-      var cur = db.cur; db = nd; if (db.projects[cur]) db.cur = cur;
+      var cur = db.cur; db = nd; Object.keys(db.projects).forEach(function (k) { tidyProject(db.projects[k]); }); if (db.projects[cur]) db.cur = cur;
       clearTimeout(saveT); saveT = setTimeout(flushFolder, 700); render();
     } catch (e) {}
   }
@@ -1446,9 +1460,11 @@ function mountInner(hooks, __on) {
   function uiState() {
     var c = ghCfg(), p = P(), groups = [];
     var ids = Object.keys(db.projects);
-    STATUSES.forEach(function (st) {
+    // the four usual groups first, then any other status so no project is ever left out of the list
+    var extra = ids.map(function (k) { return db.projects[k].status; }).filter(function (st, i, a) { return STATUSES.indexOf(st) < 0 && a.indexOf(st) === i; });
+    STATUSES.concat(extra).forEach(function (st) {
       var ps = ids.map(function (k) { return db.projects[k]; }).filter(function (x) { return x.status === st; }).sort(function (a, b) { return (b.updated || "").localeCompare(a.updated || ""); });
-      if (ps.length) groups.push({ name: st, items: ps.map(function (x) { var open = x.tasks.filter(function (t) { return t.status !== "done"; }).length; return { id: x.id, name: x.name, on: x.id === db.cur, sub: open + " open task" + (open === 1 ? "" : "s") + (x.due ? " · due " + fmtDate(x.due) : "") }; }) });
+      if (ps.length) groups.push({ name: st || "No status", items: ps.map(function (x) { var open = x.tasks.filter(function (t) { return t.status !== "done"; }).length; return { id: x.id, name: x.name, on: x.id === db.cur, sub: open + " open task" + (open === 1 ? "" : "s") + (x.due ? " · due " + fmtDate(x.due) : "") }; }) });
     });
     var head = null;
     if (p) {
