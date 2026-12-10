@@ -345,7 +345,7 @@ export default class RdlDatasets extends Component {
                 <CanonRows>
                   {{#if this.toRepo}}
                     <CanonRow @title="Recent repos" @form="flush"><CanonMenuCell @items={{this.recentList}} @selected={{0}} @label="Recent repos" @onChange={{this.pickRecent}} /></CanonRow>
-                    <CanonRow @title="Owner" @form="flush"><CanonTextCell @value={{this.repo.owner}} @placeholder="lr-bi" @onChange={{fn this.setRepo "owner"}} /></CanonRow>
+                    <CanonRow @title="Owner" @form="flush"><CanonTextCell @value={{this.repo.owner}} @placeholder="your GitHub username" @onChange={{fn this.setRepo "owner"}} /></CanonRow>
                     <CanonRow @title="Repo" @form="flush"><CanonTextCell @value={{this.repo.repo}} @placeholder="SSRS-Reports" @onChange={{fn this.setRepo "repo"}} /></CanonRow>
                     <CanonRow @title="Branch" @form="flush"><CanonTextCell @value={{this.repo.branch}} @placeholder="main" @onChange={{fn this.setRepo "branch"}} /></CanonRow>
                     <CanonRow @title="Folder" @form="flush"><CanonTextCell @value={{this.repo.folder}} @placeholder="sql/reports" @onChange={{fn this.setRepo "folder"}} /></CanonRow>
