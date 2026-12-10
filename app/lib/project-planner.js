@@ -2,6 +2,7 @@
 // tab views. The toolbar, project list, header, tabs and edit forms are Ember
 // (app/components/tools/project-planner.gjs).
 /* eslint-disable */
+import { boardHtml, sealed, SANDBOX, putHtml, getHtml, delHtml, readStore as pvRead, writeStore as pvWrite, uid as pvUid, newBoard as pvNew, htmlFromReply, titleFromHtml } from "./previs";
 export function mount(hooks) {
   var offs = [];
   function __on(t, e, f, o) { t.addEventListener(e, f, o); offs.push(function () { t.removeEventListener(e, f, o); }); }
@@ -95,6 +96,7 @@ function mountInner(hooks, __on) {
     if (other.length) { L.push("## Notes", ""); other.forEach(function (n) { L.push("### " + n.date + " · " + n.title + (n.kind === "meeting" ? " (meeting)" : ""), "", n.body || "", ""); }); }
     if ((p.queries || []).length) { L.push("## SQL", ""); p.queries.forEach(function (q) { L.push("- [" + q.name + "](sql/" + qfile(q) + ".sql)" + (q.db ? " · " + q.db : "") + (q.desc ? ": " + q.desc.replace(/\n+/g, " ") : "")); }); L.push(""); }
     if ((p.pages || []).length) { L.push("## Docs", ""); p.pages.forEach(function (g) { L.push("- [" + g.name + "](pages/" + pgfile(g) + ".md)" + (g.tags ? " · " + g.tags : "")); }); L.push(""); }
+    if ((p.previs || []).length) { L.push("## Previs (screen mock-ups)", ""); p.previs.forEach(function (e) { L.push("- [" + e.name + "](previs/" + pvfile(e) + ".html)"); }); L.push(""); }
     if ((p.screens || []).length) { L.push("## Screen Designer screens", ""); p.screens.forEach(function (sc) { L.push("- [" + sc.name + "](screens/" + sfile(sc) + ".uafx)" + (sc.title ? ": " + sc.title : "") + (sc.notes ? " · " + sc.notes.replace(/\n+/g, " ") : "")); }); L.push(""); }
     if ((p.diagrams || []).length) { L.push("## Diagrams", ""); p.diagrams.forEach(function (d) { L.push("![" + d.name + "](diagrams/" + dfile(d) + ".svg)", ""); }); }
     L.push("_Saved from BI Toolkit Project Planner, " + new Date().toISOString().slice(0, 16).replace("T", " ") + "_");
@@ -121,7 +123,7 @@ function mountInner(hooks, __on) {
         flushNote(); lastTask = null;
         var h = m[2].replace(/\(.*?\)\s*$/, "").trim(), hl = h.toLowerCase();
         if (/^(risks?|issues?|raid|risks?\s*(&|and)\s*issues?|assumptions?|dependenc)/.test(hl)) { section = "raid:" + (/issue/.test(hl) && !/risk/.test(hl) ? "Issue" : /assum/.test(hl) ? "Assumption" : /depend/.test(hl) ? "Dependency" : "Risk"); return; }
-        if (/^diagrams?$|^sql$|^queries$|^sql queries$|^docs$/.test(hl)) { section = "skip"; return; }
+        if (/^diagrams?$|^sql$|^queries$|^sql queries$|^docs$|^previs/.test(hl)) { section = "skip"; return; }
         if (/^decisions?/.test(hl)) { section = "decision"; return; }
         if (/^(notes?|meeting)/.test(hl)) { section = "notes"; return; }
         if (/^(summary|overview|goal|goals|background|scope|aim|aims|objective)/.test(hl)) { section = "summary"; return; }
@@ -213,7 +215,7 @@ function mountInner(hooks, __on) {
     var p = P(), B = $("tabBody"); if (!B) return;
     B.innerHTML = "";
     if (!p) return;
-    ({ overview: vOverview, tasks: vTasks, board: vBoard, notes: vNotes, raid: vRaid, sql: vSql, pages: vPages, diagrams: vDiagrams, screens: vScreens, docs: vDocs })[tab](B, p);
+    ({ overview: vOverview, tasks: vTasks, board: vBoard, notes: vNotes, raid: vRaid, sql: vSql, pages: vPages, diagrams: vDiagrams, previs: vPrevis, screens: vScreens, docs: vDocs })[tab](B, p);
   }
 
   function vOverview(B, p) {
@@ -494,6 +496,7 @@ function mountInner(hooks, __on) {
       if (dec.length) { L.push("", "## Decision log", "", "| Date | Decision | Why |", "|---|---|---|"); dec.forEach(function (x) { L.push("| " + x.date + " | " + x.title + " | " + (x.body || "").replace(/\n+/g, " ").replace(/\|/g, "/") + " |"); }); }
       var kr = p.raid.filter(function (r) { return r.status !== "Closed"; });
       if (kr.length) { L.push("", "## Known issues and risks", ""); kr.forEach(function (r) { L.push("- " + r.type + ": " + r.title); }); }
+      if ((p.previs || []).length) { L.push("", "## Previs", ""); p.previs.forEach(function (e) { L.push("- [" + e.name + "](../previs/" + pvfile(e) + ".html)"); }); }
       if ((p.pages || []).length) { L.push("", "## Docs", ""); p.pages.forEach(function (g) { L.push("- [" + g.name + "](../pages/" + pgfile(g) + ".md)" + (g.tags ? " · " + g.tags : "")); }); }
       if ((p.queries || []).length) { L.push("", "## SQL", "", "| Query | Database | What it does |", "|---|---|---|"); p.queries.forEach(function (q) { L.push("| [" + q.name + "](../sql/" + qfile(q) + ".sql) | " + (q.db || "") + " | " + (q.desc || "").replace(/\n+/g, " ").replace(/\|/g, "/") + " |"); }); }
       if ((p.diagrams || []).length) { L.push("", "## Diagrams", ""); p.diagrams.forEach(function (d) { L.push("![" + d.name + "](../diagrams/" + dfile(d) + ".svg)"); }); }
@@ -935,6 +938,138 @@ function mountInner(hooks, __on) {
     drawList(); drawEd();
   }
 
+
+  // ---------- Previs: screen mock-ups (from the Previs Builder, an AI chat, or an uploaded HTML file) ----------
+  // Built boards live in the project (small JSON). Pasted / uploaded HTML can be big, so it's kept in IndexedDB
+  // (key = entry id) and the project holds a small entry; it's written to previs/*.html in the folder / GitHub.
+  // Every previs is shown in a sealed frame (no scripts' access to this page, no network).
+  var diskPv = {};
+  function pvfile(e) { if (!e.file) e.file = slug(e.name || "previs") + "-" + e.id.slice(-4); return e.file; }
+  // HTML for an entry: built from its board, or from IndexedDB, else fetched back from the folder or GitHub
+  async function pvHtml(p, e) {
+    if (e.kind === "built") return boardHtml(e.board);
+    var h = await getHtml(e.id); if (h) return h;
+    if (dir && dirOK && p.folder) { try { var sub = await dir.getDirectoryHandle(p.folder), vd = await sub.getDirectoryHandle("previs"), fh = await vd.getFileHandle(pvfile(e) + ".html"); h = await (await fh.getFile()).text(); } catch (x) { h = null; } }
+    if (!h && p.ghAt) { try { h = await ghRaw(ghPath(p, "previs/" + pvfile(e) + ".html")); } catch (x) { h = null; } }
+    if (h) await putHtml(e.id, h);
+    return h;
+  }
+  async function ghRaw(path) {
+    var c = ghCfg(); if (!c.owner || !c.repo) return null;
+    var r = await fetch("https://api.github.com/repos/" + encodeURIComponent(c.owner) + "/" + encodeURIComponent(c.repo) + "/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=" + encodeURIComponent(c.branch || "main"),
+      { headers: Object.assign({ "Accept": "application/vnd.github.raw", "X-GitHub-Api-Version": "2022-11-28" }, c.token ? { "Authorization": "Bearer " + c.token } : {}), cache: "no-store" });
+    return r.ok ? r.text() : null;
+  }
+  function pvAddHtml(p, name, html) {
+    var now = new Date().toISOString(), e = { id: id("v"), kind: "html", name: name || titleFromHtml(html, "Previs"), size: html.length, added: now, updated: now };
+    return putHtml(e.id, html).then(function () { p.previs = p.previs || []; p.previs.push(e); touch(p); render(); return e; }, function () { alert("Couldn't store that file in this browser."); });
+  }
+  function pvOpenBuilder(p, e) {
+    var st = pvRead();
+    if (e) {
+      if (!e.boardId || !st.boards[e.boardId]) { e.boardId = e.boardId || pvUid("pb"); st.boards[e.boardId] = { updated: Date.now(), board: e.board }; touch(p); }
+      st.cur = e.boardId;
+    }
+    if (!pvWrite(st)) { alert("Browser storage is full."); return; }
+    window.open("../previs-builder/", "_blank");
+  }
+  function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+  function vPrevis(B, p) {
+    var es = p.previs || [], st = pvRead();
+    B.innerHTML = '<div class="filters"><button class="primary" id="pvAdd">Add from Previs Builder</button><button id="pvNew">New previs for this project</button><button id="pvUp">Upload .html</button><button id="pvPaste">Paste HTML</button><input type="file" id="pvFile" accept=".html,.htm" multiple hidden>' +
+      '<span class="hint">Screen mock-ups for this project. Saved as <code>previs/*.html</code> with the project. Uploaded and pasted files open in a sealed frame: they can\'t reach the internet or anything in this toolkit.</span></div>' +
+      (es.length ? '<div class="dgrid">' + es.map(function (e) {
+        var linked = e.kind === "built" && e.boardId && st.boards[e.boardId];
+        return '<div class="dcard"><div class="img pvthumb" data-view="' + e.id + '" title="Open">' + (e.kind === "built" ? '<iframe tabindex="-1" aria-hidden="true" sandbox="" data-thumb="' + e.id + '"></iframe>' : '<span class="pvfile">HTML<small>' + kb(e.size || 0) + "</small></span>") + "</div>" +
+          '<div class="dt"><b>' + esc(e.name) + '</b><span class="hint">' + (e.kind === "built" ? (linked ? "Linked to Previs Builder" : "Built with Previs Builder") : "HTML file") + " · updated " + esc(fmtDate((e.updated || "").slice(0, 10))) + "</span></div>" +
+          '<div class="acts"><button data-view="' + e.id + '">View</button>' + (e.kind === "built" ? '<button data-ed="' + e.id + '">Open in builder</button>' : "") + '<button data-dl="' + e.id + '">Download .html</button><button data-ren="' + e.id + '">Rename</button><button data-del="' + e.id + '">Remove</button></div></div>';
+      }).join("") + "</div>" : '<div class="empty">No previs yet. Sketch screens in the <a href="../previs-builder/" target="_blank">Previs Builder</a>, or upload / paste an HTML mock-up (for example one an AI chat made).</div>');
+    function eBy(x) { return es.filter(function (e) { return e.id === x; })[0]; }
+    // thumbnails of built boards: our own escaped HTML, no scripts
+    B.querySelectorAll("[data-thumb]").forEach(function (f) { var e = eBy(f.getAttribute("data-thumb")); f.srcdoc = boardHtml(e.board, { only: e.board.screens[0] && e.board.screens[0].id }); });
+    $("pvAdd").addEventListener("click", function () {
+      var F = $("dlgForm"), ids = Object.keys(st.boards).sort(function (a, b) { return (st.boards[b].updated || 0) - (st.boards[a].updated || 0); });
+      F.innerHTML = "<h2>Add from Previs Builder</h2>" + (ids.length ? '<p class="hint" style="margin-top:0">Previs saved in this browser:</p>' + ids.map(function (k) {
+        var b = st.boards[k].board || {}, already = es.some(function (e) { return e.boardId === k; });
+        return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><div style="flex:1"><strong>' + esc(b.title || "Untitled") + '</strong> <span class="hint">' + (b.screens || []).length + " screen" + ((b.screens || []).length === 1 ? "" : "s") + (already ? " · already in this project" : "") + '</span></div><button type="button" data-pick="' + k + '"' + (already ? "" : ' class="primary"') + ">" + (already ? "Update" : "Add") + "</button></div>";
+      }).join("") : '<p>No previs in this browser yet. Use <strong>New previs for this project</strong>, or open the <a href="../previs-builder/" target="_blank">Previs Builder</a>.</p>') +
+        '<div class="dlg-acts"><span class="sp"></span><button type="button" id="dCancel">Close</button></div>';
+      $("dCancel").onclick = function () { $("dlg").close(); };
+      F.querySelectorAll("[data-pick]").forEach(function (b) {
+        b.onclick = function () {
+          var k = b.getAttribute("data-pick"), bd = st.boards[k].board, now = new Date().toISOString();
+          p.previs = p.previs || [];
+          var e = p.previs.filter(function (x) { return x.boardId === k; })[0];
+          if (!e) { e = { id: id("v"), kind: "built", boardId: k, added: now }; p.previs.push(e); }
+          e.name = bd.title; e.board = JSON.parse(JSON.stringify(bd)); e.updated = now;
+          b.textContent = "Added ✓"; b.disabled = true; touch(p); render();
+        };
+      });
+      $("dlg").showModal();
+    });
+    $("pvNew").addEventListener("click", function () {
+      var bd = pvNew(p.name + " screens"), k = pvUid("pb"), now = new Date().toISOString(), st2 = pvRead();
+      bd.about = p.summary ? p.summary.split("\n")[0].slice(0, 300) : "";
+      st2.boards[k] = { updated: Date.now(), board: bd }; st2.cur = k;
+      if (!pvWrite(st2)) { alert("Browser storage is full."); return; }
+      p.previs = p.previs || []; p.previs.push({ id: id("v"), kind: "built", boardId: k, name: bd.title, board: bd, added: now, updated: now });
+      touch(p); render(); window.open("../previs-builder/", "_blank");
+    });
+    $("pvUp").addEventListener("click", function () { $("pvFile").click(); });
+    function addFiles(files) {
+      Array.prototype.forEach.call(files, function (f) {
+        if (f.size > 20 * 1048576) { alert(f.name + " is over 20 MB."); return; }
+        f.text().then(function (t) { pvAddHtml(p, titleFromHtml(t, f.name.replace(/\.html?$/i, "")), t); });
+      });
+    }
+    $("pvFile").addEventListener("change", function () { addFiles(this.files); this.value = ""; });
+    B.addEventListener("dragover", function (e) { if (e.dataTransfer && Array.prototype.some.call(e.dataTransfer.items || [], function (i) { return i.kind === "file"; })) e.preventDefault(); });
+    B.addEventListener("drop", function (e) { var fl = Array.prototype.filter.call(e.dataTransfer.files || [], function (f) { return /\.html?$/i.test(f.name); }); if (fl.length) { e.preventDefault(); addFiles(fl); } });
+    $("pvPaste").addEventListener("click", function () {
+      var F = $("dlgForm"); $("dlg").classList.add("pp-big");
+      F.innerHTML = '<h2>Paste HTML</h2><p class="hint" style="margin-top:0">Paste an AI chat\'s answer (with or without the chat around it) or any HTML mock-up. Use made-up names only.</p>' +
+        '<div class="fg"><div class="full"><label for="pvTxt">HTML</label><textarea id="pvTxt" rows="8" spellcheck="false" placeholder="<!DOCTYPE html>…" style="font-family:var(--mono)"></textarea></div><div class="full"><label for="pvName">Name</label><input id="pvName" placeholder="e.g. Booking screen, option A"></div></div>' +
+        '<div class="pvview" id="pvPrev" style="height:40vh;display:none"></div><p class="hint" id="pvErr"></p>' +
+        '<div class="dlg-acts"><span class="sp"></span><button type="button" id="dCancel">Cancel</button><button type="button" class="primary" id="pvSave">Save to project</button></div>';
+      var t = $("pvTxt"), last = "";
+      t.addEventListener("input", function () {
+        var h = htmlFromReply(t.value); if (h === last) return; last = h;
+        $("pvErr").textContent = h || !t.value.trim() ? "" : "Couldn't find any HTML in that yet.";
+        if (h && !$("pvName").value) $("pvName").value = titleFromHtml(h, "");
+        $("pvPrev").style.display = h ? "" : "none";
+        $("pvPrev").innerHTML = ""; if (h) { var f = document.createElement("iframe"); f.setAttribute("sandbox", SANDBOX); f.title = "Pasted previs"; f.srcdoc = sealed(h); $("pvPrev").appendChild(f); }
+      });
+      $("dCancel").onclick = function () { $("dlg").close(); };
+      $("pvSave").onclick = function () { var h = htmlFromReply(t.value); if (!h) { $("pvErr").textContent = "Couldn't find any HTML in that."; return; } pvAddHtml(p, $("pvName").value.trim() || titleFromHtml(h, "Previs"), h); $("dlg").close(); };
+      $("dlg").showModal(); t.focus();
+    });
+    B.querySelectorAll("[data-view]").forEach(function (b) { b.addEventListener("click", async function () {
+      var e = eBy(b.getAttribute("data-view")), F = $("dlgForm"); $("dlg").classList.add("pp-big", "pv-wide");
+      F.innerHTML = "<h2>" + esc(e.name) + '</h2><div class="pvview" id="pvView"><p class="hint" style="padding:10px">Loading…</p></div><div class="dlg-acts"><span class="hint">' + (e.kind === "built" ? "Built with the Previs Builder" : "Sealed: no internet, no access to this toolkit") + '</span><span class="sp"></span><button type="button" id="dCancel" class="primary">Close</button></div>';
+      $("dCancel").onclick = function () { $("dlg").close(); };
+      $("dlg").showModal();
+      var h = await pvHtml(p, e), V = $("pvView"); if (!V) return;
+      if (!h) { V.innerHTML = '<p class="hint" style="padding:10px">This file isn\'t in this browser. Connect the project folder or GitHub where it was saved, then try again.</p>'; return; }
+      var f = document.createElement("iframe"); f.title = e.name; f.setAttribute("sandbox", e.kind === "built" ? "" : SANDBOX); f.srcdoc = e.kind === "built" ? h : sealed(h); V.innerHTML = ""; V.appendChild(f);
+    }); });
+    B.querySelectorAll("[data-ed]").forEach(function (b) { b.addEventListener("click", function () { pvOpenBuilder(p, eBy(b.getAttribute("data-ed"))); }); });
+    B.querySelectorAll("[data-dl]").forEach(function (b) { b.addEventListener("click", async function () {
+      var e = eBy(b.getAttribute("data-dl")), h = await pvHtml(p, e); if (!h) { alert("This file isn't in this browser. Connect the project folder or GitHub where it was saved."); return; }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([h], { type: "text/html" })); a.download = pvfile(e) + ".html"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    }); });
+    B.querySelectorAll("[data-ren]").forEach(function (b) { b.addEventListener("click", function () {
+      var e = eBy(b.getAttribute("data-ren")), n = prompt("Name for this previs:", e.name); if (!n || !n.trim()) return;
+      e.name = n.trim(); if (e.kind === "built") e.board.title = e.name; e.updated = new Date().toISOString(); touch(p); render();
+    }); });
+    B.querySelectorAll("[data-del]").forEach(function (b) { b.addEventListener("click", async function () {
+      var e = eBy(b.getAttribute("data-del"));
+      if (!confirm("Remove \"" + e.name + "\" from this project?" + (e.kind === "built" ? " (It stays in the Previs Builder.)" : "") + (dir && dirOK ? " Its file in the project folder is deleted too." : ""))) return;
+      if (dir && dirOK && p.folder) { try { var sub = await dir.getDirectoryHandle(p.folder), vd = await sub.getDirectoryHandle("previs"); await vd.removeEntry(pvfile(e) + ".html"); if (e.kind === "built") await vd.removeEntry(pvfile(e) + ".previs.json"); } catch (x) {} }
+      if (e.kind === "html") delHtml(e.id);
+      p.previs.splice(p.previs.indexOf(e), 1); touch(p); render();
+    }); });
+  }
+
   // ---------- diagrams (from the Flowchart Builder) ----------
   var FSTORE = "bitk.flow.v1";
   function flowStore() { try { var s = JSON.parse(localStorage.getItem(FSTORE) || "null"); return s && s.docs ? s : { cur: null, docs: {} }; } catch (e) { return { cur: null, docs: {} }; } }
@@ -1178,6 +1313,16 @@ function mountInner(hooks, __on) {
     if (qs.length) { var sq = await sub.getDirectoryHandle("sql", { create: true }); for (var qi = 0; qi < qs.length; qi++) { var qq = qs[qi]; if (diskSql[qq.id] !== qq.sql) { await writeFile(sq, qfile(qq) + ".sql", qq.sql || ""); diskSql[qq.id] = qq.sql; } } }
     var gs = p.pages || [];
     if (gs.length) { var gd = await sub.getDirectoryHandle("pages", { create: true }); for (var gi = 0; gi < gs.length; gi++) { var gg = gs[gi]; if (diskPg[gg.id] !== gg.md) { await writeFile(gd, pgfile(gg) + ".md", gg.md || ""); diskPg[gg.id] = gg.md; } } }
+    var pvs = p.previs || [];
+    if (pvs.length) {
+      var vd = await sub.getDirectoryHandle("previs", { create: true });
+      for (var vi = 0; vi < pvs.length; vi++) {
+        var ve = pvs[vi], vk = ve.id + ve.updated; if (diskPv[ve.id] === vk) continue;
+        if (ve.kind === "built") { await writeFile(vd, pvfile(ve) + ".html", boardHtml(ve.board)); await writeFile(vd, pvfile(ve) + ".previs.json", JSON.stringify({ bitkPrevis: 1, board: ve.board }, null, 1)); }
+        else { var vh = await getHtml(ve.id); if (!vh) continue; await writeFile(vd, pvfile(ve) + ".html", vh); }
+        diskPv[ve.id] = vk;
+      }
+    }
     var scs = p.screens || [];
     if (scs.length) { var sd = await sub.getDirectoryHandle("screens", { create: true }); for (var si = 0; si < scs.length; si++) { var key = scs[si].id + scs[si].updated; if (diskScr[scs[si].id] !== key) { await writeFile(sd, sfile(scs[si]) + ".uafx", scs[si].xml || ""); diskScr[scs[si].id] = key; } } }
     var ds = p.diagrams || [];
@@ -1329,6 +1474,11 @@ function mountInner(hooks, __on) {
         await ghPut(ghPath(p, "README.md"), toMarkdown(p), msg);
         for (var qj = 0; qj < (p.queries || []).length; qj++) { var qx = p.queries[qj]; await ghPut(ghPath(p, "sql/" + qfile(qx) + ".sql"), qx.sql || "", msg); }
         for (var gk = 0; gk < (p.pages || []).length; gk++) { var gx = p.pages[gk]; await ghPut(ghPath(p, "pages/" + pgfile(gx) + ".md"), gx.md || "", msg); }
+        for (var vj = 0; vj < (p.previs || []).length; vj++) {
+          var vx = p.previs[vj];
+          if (vx.kind === "built") { await ghPut(ghPath(p, "previs/" + pvfile(vx) + ".html"), boardHtml(vx.board), msg); await ghPut(ghPath(p, "previs/" + pvfile(vx) + ".previs.json"), JSON.stringify({ bitkPrevis: 1, board: vx.board }, null, 1), msg); }
+          else { var vhx = await getHtml(vx.id); if (vhx) await ghPut(ghPath(p, "previs/" + pvfile(vx) + ".html"), vhx, msg); }
+        }
         for (var sj = 0; sj < (p.screens || []).length; sj++) { var sx = p.screens[sj]; await ghPut(ghPath(p, "screens/" + sfile(sx) + ".uafx"), sx.xml || "", msg); }
         for (var j = 0; j < (p.diagrams || []).length; j++) { var dg = p.diagrams[j], fn = dfile(dg); if (dg.svg) await ghPut(ghPath(p, "diagrams/" + fn + ".svg"), dg.svg, msg); await ghPut(ghPath(p, "diagrams/" + fn + ".flow.json"), JSON.stringify({ bitkFlow: 1, doc: dg.doc }, null, 1), msg); }
       }
@@ -1441,7 +1591,7 @@ function mountInner(hooks, __on) {
   function syncState() { notify(); }
 
   hooks.onFormClose = function () { if (pendingDb && !$("dlg").open) { applyDb(pendingDb); pendingDb = null; } };
-  $("dlg").addEventListener("close", function () { $("dlg").classList.remove("pp-big"); if (pendingDb) { applyDb(pendingDb); pendingDb = null; } });
+  $("dlg").addEventListener("close", function () { $("dlg").classList.remove("pp-big", "pv-wide"); if (pendingDb) { applyDb(pendingDb); pendingDb = null; } });
   // Another tab (e.g. the Flowchart Builder) changed the saved projects: pick that up.
   var pendingDb = null;
   function applyDb(text) {
@@ -1472,7 +1622,7 @@ function mountInner(hooks, __on) {
       head = {
         name: p.name, status: p.status, owner: p.owner || "", due: p.due ? fmtDate(p.due) : "", late: !!(p.due && p.due < today() && p.status !== "Done"),
         gh: p.ghAt ? ghWeb(p) || "" : "",
-        tabs: [["overview", "Overview", ""], ["tasks", "Tasks", openT], ["board", "Board", ""], ["notes", "Notes & decisions", p.notes.length], ["raid", "Risks & issues", openR], ["sql", "SQL", (p.queries || []).length], ["pages", "Docs", (p.pages || []).length], ["diagrams", "Diagrams", (p.diagrams || []).length], ["screens", "Screens", (p.screens || []).length], ["docs", "Write-ups", ""]]
+        tabs: [["overview", "Overview", ""], ["tasks", "Tasks", openT], ["board", "Board", ""], ["notes", "Notes & decisions", p.notes.length], ["raid", "Risks & issues", openR], ["sql", "SQL", (p.queries || []).length], ["pages", "Docs", (p.pages || []).length], ["diagrams", "Diagrams", (p.diagrams || []).length], ["previs", "Previs", (p.previs || []).length], ["screens", "Screens", (p.screens || []).length], ["docs", "Write-ups", ""]]
           .map(function (t) { return { id: t[0], name: t[1], n: t[2] === "" ? "" : String(t[2]), on: tab === t[0] }; })
       };
     }

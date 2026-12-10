@@ -175,7 +175,7 @@ export default class ProjectPlanner extends Component {
   stop = (e) => e.stopPropagation();
 
   <template>
-    <ToolPage @title="Project Planner" @steps={{14}} class="wide pp-tool">
+    <ToolPage @title="Project Planner" @steps={{15}} class="wide pp-tool">
       <:lead>Plan and track projects: tasks on a board, notes and decisions, and a risks &amp; issues log. Saved in this browser, and to a folder on your PC (for example inside a GitHub repo) or straight to GitHub.</:lead>
       <:howto>
         <ol>
@@ -192,6 +192,7 @@ export default class ProjectPlanner extends Component {
           <li><strong>Open from GitHub</strong> lists every project saved in your repo, including ones that are no longer in this browser (new PC, cleared history), and opens any of them. Each saved project gets a <strong>View on GitHub</strong> link in its header.</li>
           <li><strong>GitHub</strong> (optional): save straight to a repo using a personal access token. This is the only part of the toolkit that talks to the internet, and only when you click it. Use a fine-grained token limited to one repo with <em>Contents: read and write</em>.</li>
           <li>Everything also saves in this browser automatically. Use <strong>Export file</strong> for a backup or to move to another PC.</li>
+          <li><strong>Previs</strong>: screen mock-ups for the project. Add a board from the <a href="../previs-builder/">Previs Builder</a> (it keeps updating as you edit it there), start a new one, or upload / paste an HTML mock-up such as one an AI chat made. Each opens in a sealed frame that can't reach the internet or anything in this toolkit. Saved to the folder / GitHub as <code>previs/*.html</code>.</li>
           <li><strong>Screens:</strong> upload Screen Designer exports (<code>.uafx</code>). You can read each page version's DataLinks (SQL) and layout, see checks (validator problems, hard-coded dates, expander columns, writeback tables, access groups), send a DataLink to the SQL store or the EBS Validator Fixer, and download the original file again.</li>
         </ol>
       </:howto>

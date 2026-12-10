@@ -14,6 +14,7 @@ window.TOOL_ICONS = {
   "ssrs-expressions": '<path d="M8.5 20c2 0 2.6-1.4 3-3.8l1.6-8.4c.4-2.4 1-3.8 3-3.8"/><path d="M8 10.5h7"/><path d="M15.5 13.5l5 5.5M20.5 13.5l-5 5.5"/>',
   "excel-to-ssrs": '<rect x="2" y="7" width="20" height="10" rx="1.5"/><path d="M6 7v3.5M10 7v5M14 7v3.5M18 7v5"/>',
   "erd-builder": '<rect x="2.5" y="3" width="8.5" height="8" rx="1.2"/><path d="M2.5 6h8.5"/><rect x="13" y="13" width="8.5" height="8" rx="1.2"/><path d="M13 16h8.5"/><path d="M11 8h2.5a1.5 1.5 0 0 1 1.5 1.5V13"/><path d="M13 11.2l2 1.8 2-1.8"/>',
+  "previs-builder": '<rect x="2.5" y="3.5" width="19" height="17" rx="1.5"/><path d="M2.5 7.5h19"/><rect x="5" y="10" width="5" height="7.5" rx=".5"/><path d="M12.5 10.5h6.5M12.5 13.5h6.5M12.5 16.5h4"/>',
   "flowchart": '<rect x="7" y="2" width="10" height="5" rx="2.5"/><path d="M12 7v2.5"/><path d="M12 9.5l5 3.5-5 3.5-5-3.5z"/><path d="M17 13h2.5V19H14.5"/><rect x="5" y="17" width="9.5" height="4.5" rx="1"/>',
   "project-planner": '<rect x="4" y="3.5" width="16" height="18" rx="2"/><path d="M9 3.5V2h6v1.5"/><path d="M8 9.5l1.5 1.5L12 8.5M8 15l1.5 1.5L12 14"/><path d="M14 10h3M14 15.5h3"/>',
   "sql-notes": '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 12.5h8M8 16h5"/>',
@@ -84,20 +85,31 @@ window.TOOLS = [
   { cat: "Diagrams", icon: "ER", name: "ERD Builder", path: "tools/erd-builder/index.html", svg: "erd-builder",
     desc: "Build your own ERD from a short list of tables, columns and links, then drag boxes into place. Import CREATE TABLE, Mermaid or Schema Map tables; export SVG, PDF, PNG, Mermaid or SQL.",
     tags: ["ERD", "entity relationship", "diagram", "tables", "schema", "data model", "crow's foot", "mermaid", "create table"] },
+  { cat: "Diagrams", icon: "PV", name: "Previs Builder", path: "tools/previs-builder/index.html", svg: "previs-builder",
+    desc: "Sketch screens before you build them: add a calendar, table, form or buttons and see a clean mock-up in one of four colour schemes, or a wireframe. Save it with a project, download HTML or PNG, or get an AI prompt for a richer one.",
+    tags: ["previs", "mock-up", "mockup", "wireframe", "screen", "design", "prototype", "ui", "layout"] },
   { cat: "Diagrams", icon: "FC", name: "Flowchart Builder", path: "tools/flowchart/index.html", svg: "flowchart",
     desc: "Draw process maps with swimlanes, decisions and connectors, or build one from a list of steps. Export to SVG, PDF, PNG or Mermaid.",
     tags: ["flowchart", "process", "visio", "diagram", "swimlane", "map"] },
   { cat: "Planning", icon: "PP", name: "Project Planner", path: "tools/project-planner/index.html", svg: "project-planner",
-    desc: "Plan projects with tasks, a Kanban board, notes & decisions, a risks/issues log, SQL and Markdown docs such as execution notes. Import plans from Markdown; save to a folder or GitHub.",
-    tags: ["project", "plan", "tasks", "kanban", "raid", "risks", "issues", "decisions", "github", "uafx", "screen designer", "screens", "docs", "markdown", "execution notes", "runbook"] },
+    desc: "Plan projects with tasks, a Kanban board, notes & decisions, a risks/issues log, SQL, Markdown docs such as execution notes, and screen mock-ups. Import plans from Markdown; save to a folder or GitHub.",
+    tags: ["project", "plan", "tasks", "kanban", "raid", "risks", "issues", "decisions", "github", "uafx", "screen designer", "screens", "docs", "markdown", "execution notes", "runbook", "previs", "mock-up"] },
   { cat: "Admin", icon: "PW", name: "Random Password Generator", path: "tools/password/index.html", svg: "password",
     desc: "Easy-to-read word + word + number + symbol passwords (pick colours, animals, tools, vehicles and more), one at a time or in a batch.",
     tags: ["accounts", "password"] }
 ];
 
 // ---- Version and changelog (newest first). Bump BITK_VERSION and add an entry for each release. ----
-window.BITK_VERSION = "2.3.0";
+window.BITK_VERSION = "2.4.0";
 window.CHANGELOG = [
+  { v: "2.4.0", date: "10 Dec 2026", title: "Previs Builder", items: [
+    "New: Previs Builder. Sketch screens before you build them from parts (header, title, steps, tabs, calendar, table, form, buttons, info card, number tiles, list, note, placeholder) in a clean flat look, in Aurora, Antarctica, Galápagos or Aotearoa colours, or a plain wireframe",
+    "Boards hold several labelled screens, each with a top strip and 1–3 columns and notes for explaining the route. Drag parts to move them; click the preview to jump to a part",
+    "Download as HTML, PNG or a .previs.json file; AI prompt turns your draft into a prompt for a richer one-file mock-up, and Paste HTML brings the answer back",
+    "Project Planner: new Previs tab. Add boards from the builder (they stay linked), or upload / paste HTML mock-ups. Saved with the project as previs/*.html",
+    "Uploaded and pasted mock-ups open in a sealed frame that can't reach the internet or anything stored in this toolkit",
+    "Project Planner: status words like In progress or Complete are matched to the list groups, and any other status gets its own group, so imported projects always show"
+  ] },
   { v: "2.3.0", date: "4 Dec 2026", title: "Project docs", items: [
     "New: Docs tab in the Project Planner. Keep execution notes, runbooks, how-tos and meeting notes as Markdown with the project, with search, tags, a live preview and history",
     "Start a doc from a template (Execution notes, Runbook, Meeting notes or blank); Add timestamp logs the date and time as you work through steps",

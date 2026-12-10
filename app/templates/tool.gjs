@@ -22,9 +22,11 @@ import WorkflowViewer from '../components/tools/workflow-viewer';
 import Flowchart from '../components/tools/flowchart';
 import ProjectPlanner from '../components/tools/project-planner';
 import ErdBuilder from '../components/tools/erd-builder';
+import PrevisBuilder from '../components/tools/previs-builder';
 // One entry per rebuilt tool (also add its id to PORTED in app/lib/site.js)
 const TOOLS = {
   'erd-builder': ErdBuilder,
+  'previs-builder': PrevisBuilder,
   'project-planner': ProjectPlanner,
   'flowchart': Flowchart,
   'workflow-viewer': WorkflowViewer,
