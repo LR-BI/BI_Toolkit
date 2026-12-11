@@ -74,7 +74,7 @@ All examples in the tools use made-up data.
 
 ## Report a problem or suggest a tool
 
-Open an [issue](https://github.com/lr-bi/BI_Toolkit/issues), or use the buttons on the site's
+Open an [issue](https://github.com/LWR-LukeRobinson/BI_Toolkit/issues), or use the buttons on the site's
 [About page](https://tools.lwr.fyi/about/), which fill in a short form for you. Please use
 made-up examples, not real learner or staff data.
 

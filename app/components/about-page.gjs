@@ -6,8 +6,8 @@ import ToolPage from './tool-page';
 import { ROOT, version } from 'bi-toolkit/lib/site';
 
 // Edit these to change what the page says
-const PROFILE = 'https://github.com/lr-bi';
-const REPO = 'https://github.com/lr-bi/BI_Toolkit';
+const PROFILE = 'https://github.com/LWR-LukeRobinson';
+const REPO = 'https://github.com/LWR-LukeRobinson/BI_Toolkit';
 
 const issue = (title, body) => REPO + '/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
 
