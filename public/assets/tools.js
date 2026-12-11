@@ -100,8 +100,12 @@ window.TOOLS = [
 ];
 
 // ---- Version and changelog (newest first). Bump BITK_VERSION and add an entry for each release. ----
-window.BITK_VERSION = "2.5.0";
+window.BITK_VERSION = "2.5.1";
 window.CHANGELOG = [
+  { v: "2.5.1", date: "11 Dec 2026", title: "Previs: new tab and Edit HTML", items: [
+    "Project Planner Previs: open any previs full size in a new tab. It stays sealed there: no internet, no access to anything stored in the toolkit",
+    "Edit HTML for pasted and uploaded previs, with a live preview as you type; the version before your last save is kept so you can put it back"
+  ] },
   { v: "2.5.0", date: "11 Dec 2026", title: "Project images", items: [
     "New: Images tab in the Project Planner for screenshots. Paste one with Ctrl+V, drop image files or upload them; search, view large with next / previous, name and caption them",
     "Docs can show the project's images: Insert image in the Docs editor, or Copy for Docs on the Images tab",

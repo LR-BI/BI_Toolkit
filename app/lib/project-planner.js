@@ -1098,6 +1098,39 @@ function mountInner(hooks, __on) {
     if (!pvWrite(st)) { alert("Browser storage is full."); return; }
     window.open("../previs-builder/", "_blank");
   }
+  // Full size in a new tab. The new tab is a plain page holding a sealed frame that fills the window,
+  // so a pasted file still can't reach this site's storage (tokens) or the internet.
+  function pvNewTab(e, h) {
+    var inner = e.kind === "built" ? h : sealed(h), sb = e.kind === "built" ? "" : SANDBOX;
+    // The frame inherits this page's Content Security Policy, so the page gets the sealed one (no network); it runs no script itself
+    var page = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' + esc(e.name) + ' (previs)</title>' +
+      '<style>html,body{margin:0;height:100%;background:#fff}iframe{display:block;border:0;width:100%;height:100%}</style></head><body>' +
+      '<iframe title="' + esc(e.name) + '" sandbox="' + sb + '" srcdoc="' + String(inner).replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"></iframe></body></html>';
+    var u = URL.createObjectURL(new Blob([sealed(page)], { type: "text/html" })), w = window.open(u, "_blank");
+    if (!w) alert("Your browser blocked the new tab. Allow pop-ups for this site, or use Download .html.");
+    setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+  }
+  // Edit a pasted / uploaded previs's HTML, with a live sealed preview. The version before each save is kept.
+  async function pvEdit(p, e) {
+    var h = await pvHtml(p, e); if (h == null) { alert("This file isn't in this browser. Connect the project folder or GitHub where it was saved."); return; }
+    var prev = await getHtml(e.id + "~prev"), F = $("dlgForm"); $("dlg").classList.add("pp-big", "pv-wide");
+    F.innerHTML = "<h2>Edit HTML: " + esc(e.name) + '</h2><div class="pvedit"><textarea id="pvCode" spellcheck="false" aria-label="HTML">' + esc(h) + '</textarea><div class="pvview" id="pvLive"></div></div>' +
+      '<p class="hint" id="pvInfo" style="margin:6px 0 0">The preview updates as you type. It runs sealed: no internet, no access to this toolkit.</p>' +
+      '<div class="dlg-acts">' + (prev ? '<button type="button" id="pvUndo" title="Put back the version from before your last save">Restore previous version</button>' : "") + '<span class="sp"></span><button type="button" id="dCancel">Cancel</button><button type="button" class="primary" id="pvSaveEd">Save</button></div>';
+    var ta = $("pvCode"), t0 = null;
+    function live() { var V = $("pvLive"); if (!V) return; var f = document.createElement("iframe"); f.setAttribute("sandbox", SANDBOX); f.title = "Preview"; f.srcdoc = sealed(ta.value); V.innerHTML = ""; V.appendChild(f); }
+    ta.addEventListener("input", function () { clearTimeout(t0); t0 = setTimeout(live, 500); });
+    ta.addEventListener("keydown", function (ev) { if (ev.key === "Tab") { ev.preventDefault(); var a = ta.selectionStart; ta.value = ta.value.slice(0, a) + "  " + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = a + 2; } });
+    live();
+    async function store(html) {
+      await putHtml(e.id + "~prev", h); await putHtml(e.id, html);
+      e.size = html.length; e.updated = new Date().toISOString(); touch(p); $("dlg").close(); render();
+    }
+    $("dCancel").onclick = function () { $("dlg").close(); };
+    $("pvSaveEd").onclick = function () { if (ta.value === h) { $("dlg").close(); return; } store(ta.value).catch(function () { alert("Couldn't save (browser storage full?)."); }); };
+    if ($("pvUndo")) $("pvUndo").onclick = function () { if (confirm("Put back the version from before your last save? What's saved now becomes the previous version.")) store(prev); };
+    $("dlg").showModal(); ta.focus(); ta.setSelectionRange(0, 0); ta.scrollTop = 0;
+  }
   function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
   function vPrevis(B, p) {
     var es = p.previs || [], st = pvRead();
@@ -1107,7 +1140,7 @@ function mountInner(hooks, __on) {
         var linked = e.kind === "built" && e.boardId && st.boards[e.boardId];
         return '<div class="dcard"><div class="img pvthumb" data-view="' + e.id + '" title="Open">' + (e.kind === "built" ? '<iframe tabindex="-1" aria-hidden="true" sandbox="" data-thumb="' + e.id + '"></iframe>' : '<span class="pvfile">HTML<small>' + kb(e.size || 0) + "</small></span>") + "</div>" +
           '<div class="dt"><b>' + esc(e.name) + '</b><span class="hint">' + (e.kind === "built" ? (linked ? "Linked to Previs Builder" : "Built with Previs Builder") : "HTML file") + " · updated " + esc(fmtDate((e.updated || "").slice(0, 10))) + "</span></div>" +
-          '<div class="acts"><button data-view="' + e.id + '">View</button>' + (e.kind === "built" ? '<button data-ed="' + e.id + '">Open in builder</button>' : "") + '<button data-dl="' + e.id + '">Download .html</button><button data-ren="' + e.id + '">Rename</button><button data-del="' + e.id + '">Remove</button></div></div>';
+          '<div class="acts"><button data-view="' + e.id + '">View</button><button data-tab="' + e.id + '" title="Full size in a new tab">New tab ↗</button>' + (e.kind === "built" ? '<button data-ed="' + e.id + '">Open in builder</button>' : '<button data-edh="' + e.id + '">Edit HTML</button>') + '<button data-dl="' + e.id + '">Download .html</button><button data-ren="' + e.id + '">Rename</button><button data-del="' + e.id + '">Remove</button></div></div>';
       }).join("") + "</div>" : '<div class="empty">No previs yet. Sketch screens in the <a href="../previs-builder/" target="_blank">Previs Builder</a>, or upload / paste an HTML mock-up (for example one an AI chat made).</div>');
     function eBy(x) { return es.filter(function (e) { return e.id === x; })[0]; }
     // thumbnails of built boards: our own escaped HTML, no scripts
@@ -1170,14 +1203,20 @@ function mountInner(hooks, __on) {
     });
     B.querySelectorAll("[data-view]").forEach(function (b) { b.addEventListener("click", async function () {
       var e = eBy(b.getAttribute("data-view")), F = $("dlgForm"); $("dlg").classList.add("pp-big", "pv-wide");
-      F.innerHTML = "<h2>" + esc(e.name) + '</h2><div class="pvview" id="pvView"><p class="hint" style="padding:10px">Loading…</p></div><div class="dlg-acts"><span class="hint">' + (e.kind === "built" ? "Built with the Previs Builder" : "Sealed: no internet, no access to this toolkit") + '</span><span class="sp"></span><button type="button" id="dCancel" class="primary">Close</button></div>';
+      F.innerHTML = "<h2>" + esc(e.name) + '</h2><div class="pvview" id="pvView"><p class="hint" style="padding:10px">Loading…</p></div><div class="dlg-acts"><span class="hint">' + (e.kind === "built" ? "Built with the Previs Builder" : "Sealed: no internet, no access to this toolkit") + '</span><span class="sp"></span>' +
+        '<button type="button" id="pvTabB">Open in new tab ↗</button>' + (e.kind === "built" ? '<button type="button" id="pvBld">Open in builder</button>' : '<button type="button" id="pvEdB">Edit HTML</button>') + '<button type="button" id="dCancel" class="primary">Close</button></div>';
       $("dCancel").onclick = function () { $("dlg").close(); };
+      $("pvTabB").onclick = async function () { var hh = await pvHtml(p, e); if (hh) pvNewTab(e, hh); };
+      if ($("pvBld")) $("pvBld").onclick = function () { $("dlg").close(); pvOpenBuilder(p, e); };
+      if ($("pvEdB")) $("pvEdB").onclick = function () { $("dlg").close(); setTimeout(function () { pvEdit(p, e); }, 0); };
       $("dlg").showModal();
       var h = await pvHtml(p, e), V = $("pvView"); if (!V) return;
       if (!h) { V.innerHTML = '<p class="hint" style="padding:10px">This file isn\'t in this browser. Connect the project folder or GitHub where it was saved, then try again.</p>'; return; }
       var f = document.createElement("iframe"); f.title = e.name; f.setAttribute("sandbox", e.kind === "built" ? "" : SANDBOX); f.srcdoc = e.kind === "built" ? h : sealed(h); V.innerHTML = ""; V.appendChild(f);
     }); });
     B.querySelectorAll("[data-ed]").forEach(function (b) { b.addEventListener("click", function () { pvOpenBuilder(p, eBy(b.getAttribute("data-ed"))); }); });
+    B.querySelectorAll("[data-edh]").forEach(function (b) { b.addEventListener("click", function () { pvEdit(p, eBy(b.getAttribute("data-edh"))); }); });
+    B.querySelectorAll("[data-tab]").forEach(function (b) { b.addEventListener("click", async function () { var e = eBy(b.getAttribute("data-tab")), hh = await pvHtml(p, e); if (!hh) { alert("This file isn't in this browser. Connect the project folder or GitHub where it was saved."); return; } pvNewTab(e, hh); }); });
     B.querySelectorAll("[data-dl]").forEach(function (b) { b.addEventListener("click", async function () {
       var e = eBy(b.getAttribute("data-dl")), h = await pvHtml(p, e); if (!h) { alert("This file isn't in this browser. Connect the project folder or GitHub where it was saved."); return; }
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([h], { type: "text/html" })); a.download = pvfile(e) + ".html"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
@@ -1190,7 +1229,7 @@ function mountInner(hooks, __on) {
       var e = eBy(b.getAttribute("data-del"));
       if (!confirm("Remove \"" + e.name + "\" from this project?" + (e.kind === "built" ? " (It stays in the Previs Builder.)" : "") + (dir && dirOK ? " Its file in the project folder is deleted too." : ""))) return;
       if (dir && dirOK && p.folder) { try { var sub = await dir.getDirectoryHandle(p.folder), vd = await sub.getDirectoryHandle("previs"); await vd.removeEntry(pvfile(e) + ".html"); if (e.kind === "built") await vd.removeEntry(pvfile(e) + ".previs.json"); } catch (x) {} }
-      if (e.kind === "html") delHtml(e.id);
+      if (e.kind === "html") { delHtml(e.id); delHtml(e.id + "~prev"); }
       p.previs.splice(p.previs.indexOf(e), 1); touch(p); render();
     }); });
   }
