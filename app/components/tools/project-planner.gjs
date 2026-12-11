@@ -179,7 +179,7 @@ export default class ProjectPlanner extends Component {
   stop = (e) => e.stopPropagation();
 
   <template>
-    <ToolPage @title="Project Planner" @steps={{15}} class="wide pp-tool">
+    <ToolPage @title="Project Planner" @steps={{17}} class="wide pp-tool">
       <:lead>Plan and track projects: tasks on a board, notes and decisions, and a risks &amp; issues log. Saved in this browser, and to a folder on your PC (for example inside a GitHub repo) or straight to GitHub.</:lead>
       <:howto>
         <ol>
@@ -189,6 +189,7 @@ export default class ProjectPlanner extends Component {
           <li><strong>Board</strong>: drag cards between To do, Doing, Blocked and Done. Click any task, note or risk to edit it.</li>
           <li><strong>Write-ups</strong> drafts a status update, project brief, closure report or README from the project: red/amber/green status with reasons, and a finish-date forecast based on how fast tasks have actually been getting done. Edit it, then copy, download or save it into the project's <code>docs</code> folder (or GitHub). <em>Copy prompt</em> wraps the project data into a prompt for Claude, ChatGPT, Copilot, Gemini or any other AI chat; tick <em>Short version</em> if a tool says it's too long.</li>
           <li><strong>Docs</strong>: Markdown pages kept with the project, such as execution notes, runbooks, how-tos and meeting notes. Start from a template (execution notes has before-you-start checks, steps, checks, roll back and outcome), write on the left, see the preview on the right. <em>Edit</em>, <em>Split</em> and <em>Read</em> switch between Markdown only, both, and the preview only. <em>Add timestamp</em> drops in the date and time for logging each step as you go. History keeps earlier versions. Saved to the folder / GitHub as <code>pages/*.md</code>; edit them there and <em>Reload from folder</em> brings the changes in.</li>
+          <li><strong>Files</strong> holds everything kept with the project, one kind per tab: SQL, Docs, Images, Diagrams, Previs and Screens. The number on each shows how many there are, and Files opens where you last were. The Overview lists them too, with links straight there.</li>
           <li><strong>SQL</strong>: keep the project's queries together, with a database, tags and a description. Send one to the SQL Checker or Query ERD in a click, or use <em>Save to project</em> in the SQL Checker. History keeps earlier versions. Saved to the folder / GitHub as <code>sql/*.sql</code>; if you edit or add .sql files there (SSMS, VS Code, git pull), <em>Reload from folder</em> brings the changes in.</li>
           <li><strong>Diagrams</strong>: attach process maps from the <a href="../flowchart/">Flowchart Builder</a> (or use <em>Add to project…</em> there). They stay linked, so edits in the builder show up here; they're saved with the project as <code>diagrams/*.svg</code> and <code>.flow.json</code>, shown in the README, and included in AI prompts as Mermaid text.</li>
           <li><strong>Copy as Markdown</strong> gives you the whole project as text to paste back into a chat, email or README.</li>
@@ -196,6 +197,7 @@ export default class ProjectPlanner extends Component {
           <li><strong>Open from GitHub</strong> lists every project saved in your repo, including ones that are no longer in this browser (new PC, cleared history), and opens any of them. Each saved project gets a <strong>View on GitHub</strong> link in its header.</li>
           <li><strong>GitHub</strong> (optional): save straight to a repo using a personal access token. This is the only part of the toolkit that talks to the internet, and only when you click it. Use a fine-grained token limited to one repo with <em>Contents: read and write</em>.</li>
           <li>Everything also saves in this browser automatically. Use <strong>Export file</strong> for a backup or to move to another PC.</li>
+          <li><strong>Images</strong>: screenshots and pictures for the project. Take a screenshot (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) and press <kbd>Ctrl</kbd>+<kbd>V</kbd> on the Images tab, or drop image files on it. Give each a name and caption in the viewer. <em>Copy for Docs</em> (or <em>Insert image</em> in the Docs tab) shows one in a doc, e.g. in execution notes. Saved to the folder / GitHub as <code>images/*</code>.</li>
           <li><strong>Previs</strong>: screen mock-ups for the project. Add a board from the <a href="../previs-builder/">Previs Builder</a> (it keeps updating as you edit it there), start a new one, or upload / paste an HTML mock-up such as one an AI chat made. Each opens in a sealed frame that can't reach the internet or anything in this toolkit. Saved to the folder / GitHub as <code>previs/*.html</code>.</li>
           <li><strong>Screens:</strong> upload Screen Designer exports (<code>.uafx</code>). You can read each page version's DataLinks (SQL) and layout, see checks (validator problems, hard-coded dates, expander columns, writeback tables, access groups), send a DataLink to the SQL store or the EBS Validator Fixer, and download the original file again.</li>
         </ol>
@@ -254,6 +256,13 @@ export default class ProjectPlanner extends Component {
                   <button type="button" role="tab" aria-selected={{if t.on "true" "false"}} class={{if t.on "on"}} {{on "click" (fn this.setTab t.id)}}>{{t.name}}{{#if t.n}}<span class="n">{{t.n}}</span>{{/if}}</button>
                 {{/each}}
               </div>
+              {{#if this.ui.head.sub.length}}
+                <div class="pp-subtabs" role="tablist" aria-label="Files" data-test-subtabs>
+                  {{#each this.ui.head.sub as |t|}}
+                    <button type="button" role="tab" aria-selected={{if t.on "true" "false"}} class="{{if t.on 'on'}} {{if t.none 'none'}}" {{on "click" (fn this.setTab t.id)}}>{{t.name}}<span class="n">{{t.n}}</span></button>
+                  {{/each}}
+                </div>
+              {{/if}}
             {{else if this.ui}}
               <div class="empty">Start with <strong>New project</strong>, or <strong>Import Markdown</strong> to turn a plan into tasks.</div>
             {{/if}}

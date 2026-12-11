@@ -2,7 +2,7 @@
 // tab views. The toolbar, project list, header, tabs and edit forms are Ember
 // (app/components/tools/project-planner.gjs).
 /* eslint-disable */
-import { boardHtml, sealed, SANDBOX, putHtml, getHtml, delHtml, readStore as pvRead, writeStore as pvWrite, uid as pvUid, newBoard as pvNew, htmlFromReply, titleFromHtml } from "./previs";
+import { putBlob, getBlob, delBlob, boardHtml, sealed, SANDBOX, putHtml, getHtml, delHtml, readStore as pvRead, writeStore as pvWrite, uid as pvUid, newBoard as pvNew, htmlFromReply, titleFromHtml } from "./previs";
 export function mount(hooks) {
   var offs = [];
   function __on(t, e, f, o) { t.addEventListener(e, f, o); offs.push(function () { t.removeEventListener(e, f, o); }); }
@@ -96,6 +96,7 @@ function mountInner(hooks, __on) {
     if (other.length) { L.push("## Notes", ""); other.forEach(function (n) { L.push("### " + n.date + " · " + n.title + (n.kind === "meeting" ? " (meeting)" : ""), "", n.body || "", ""); }); }
     if ((p.queries || []).length) { L.push("## SQL", ""); p.queries.forEach(function (q) { L.push("- [" + q.name + "](sql/" + qfile(q) + ".sql)" + (q.db ? " · " + q.db : "") + (q.desc ? ": " + q.desc.replace(/\n+/g, " ") : "")); }); L.push(""); }
     if ((p.pages || []).length) { L.push("## Docs", ""); p.pages.forEach(function (g) { L.push("- [" + g.name + "](pages/" + pgfile(g) + ".md)" + (g.tags ? " · " + g.tags : "")); }); L.push(""); }
+    if ((p.images || []).length) { L.push("## Images", ""); p.images.forEach(function (im) { L.push("- [" + im.name + "](images/" + im.file + ")" + (im.caption ? ": " + im.caption : "")); }); L.push(""); }
     if ((p.previs || []).length) { L.push("## Previs (screen mock-ups)", ""); p.previs.forEach(function (e) { L.push("- [" + e.name + "](previs/" + pvfile(e) + ".html)"); }); L.push(""); }
     if ((p.screens || []).length) { L.push("## Screen Designer screens", ""); p.screens.forEach(function (sc) { L.push("- [" + sc.name + "](screens/" + sfile(sc) + ".uafx)" + (sc.title ? ": " + sc.title : "") + (sc.notes ? " · " + sc.notes.replace(/\n+/g, " ") : "")); }); L.push(""); }
     if ((p.diagrams || []).length) { L.push("## Diagrams", ""); p.diagrams.forEach(function (d) { L.push("![" + d.name + "](diagrams/" + dfile(d) + ".svg)", ""); }); }
@@ -123,7 +124,7 @@ function mountInner(hooks, __on) {
         flushNote(); lastTask = null;
         var h = m[2].replace(/\(.*?\)\s*$/, "").trim(), hl = h.toLowerCase();
         if (/^(risks?|issues?|raid|risks?\s*(&|and)\s*issues?|assumptions?|dependenc)/.test(hl)) { section = "raid:" + (/issue/.test(hl) && !/risk/.test(hl) ? "Issue" : /assum/.test(hl) ? "Assumption" : /depend/.test(hl) ? "Dependency" : "Risk"); return; }
-        if (/^diagrams?$|^sql$|^queries$|^sql queries$|^docs$|^previs/.test(hl)) { section = "skip"; return; }
+        if (/^diagrams?$|^sql$|^queries$|^sql queries$|^docs$|^previs|^images$/.test(hl)) { section = "skip"; return; }
         if (/^decisions?/.test(hl)) { section = "decision"; return; }
         if (/^(notes?|meeting)/.test(hl)) { section = "notes"; return; }
         if (/^(summary|overview|goal|goals|background|scope|aim|aims|objective)/.test(hl)) { section = "summary"; return; }
@@ -182,6 +183,7 @@ function mountInner(hooks, __on) {
       if (/^\s*```/.test(l)) { if (code) { out.push("<pre><code>" + esc(code.join("\n")) + "</code></pre>"); code = null; } else { endList(); code = []; } return; }
       if (code) { code.push(l); return; }
       var m, h = esc(l)
+        .replace(/!\[([^\]]*)\]\((?:\.\.\/)?images\/([^)\s]+)\)/g, '<img class="pimg" data-pimg="$2" alt="$1">').replace(/!\[([^\]]*)\]\(([^)]*)\)/g, '<span class="pimgx">[image: $1]</span>')
         .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>")
         .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
       if ((m = /^\s*[-*+]\s+(?:\[([ xX])\]\s*)?(.*)$/.exec(h))) { if (list !== "ul") { endList(); out.push("<ul>"); list = "ul"; } out.push("<li>" + (m[1] ? (m[1] === " " ? "☐ " : "☑ ") : "") + m[2] + "</li>"); return; }
@@ -215,9 +217,15 @@ function mountInner(hooks, __on) {
     var p = P(), B = $("tabBody"); if (!B) return;
     B.innerHTML = "";
     if (!p) return;
-    ({ overview: vOverview, tasks: vTasks, board: vBoard, notes: vNotes, raid: vRaid, sql: vSql, pages: vPages, diagrams: vDiagrams, previs: vPrevis, screens: vScreens, docs: vDocs })[tab](B, p);
+    ({ overview: vOverview, tasks: vTasks, board: vBoard, notes: vNotes, raid: vRaid, sql: vSql, pages: vPages, diagrams: vDiagrams, previs: vPrevis, images: vImages, screens: vScreens, docs: vDocs })[tab](B, p);
   }
 
+  // The project's file stores share one "Files" tab with a second row of tabs
+  var FILE_KINDS = [["sql", "SQL", "queries", "query", "queries"], ["pages", "Docs", "pages", "doc", "docs"], ["images", "Images", "images", "image", "images"], ["diagrams", "Diagrams", "diagrams", "diagram", "diagrams"], ["previs", "Previs", "previs", "previs", "previs"], ["screens", "Screens", "screens", "screen", "screens"]];
+  var lastFile = "sql";
+  try { var lf = localStorage.getItem("bitk.projects.filetab"); if (FILE_KINDS.some(function (k) { return k[0] === lf; })) lastFile = lf; } catch (e) {}
+  function isFileTab(t) { return FILE_KINDS.some(function (k) { return k[0] === t; }); }
+  function fileCount(p, k) { return (p[k[2]] || []).length; }
   function vOverview(B, p) {
     var n = p.tasks.length, d = p.tasks.filter(function (t) { return t.status === "done"; }).length, pct = n ? Math.round(d / n * 100) : 0;
     var lateT = p.tasks.filter(late), blocked = p.tasks.filter(function (t) { return t.status === "blocked"; });
@@ -233,9 +241,13 @@ function mountInner(hooks, __on) {
       return '<tr class="trow" data-t="' + t.id + '"><td class="' + (late(t) ? "late" : "") + '">' + esc(fmtDate(t.due)) + '</td><td>' + esc(t.title) + "</td><td>" + esc(t.owner) + "</td><td>" + statusLabel(t.status) + "</td></tr>";
     }).join("") + "</table>" : '<p class="hint">No dated tasks.</p>');
     var lastDec = p.notes.filter(function (x) { return x.kind === "decision"; }).sort(function (a, b) { return b.date.localeCompare(a.date); }).slice(0, 3);
+    var fl = FILE_KINDS.filter(function (k) { return fileCount(p, k); });
+    h += "<h3>Files</h3>" + (fl.length ? '<p class="ovfiles">' + fl.map(function (k) { var c = fileCount(p, k); return '<button type="button" class="linkish" data-goto="' + k[0] + '">' + c + " " + (c === 1 ? k[3] : k[4]) + "</button>"; }).join(" · ") + "</p>"
+      : '<p class="hint">No files yet. The <button type="button" class="linkish" data-goto="' + lastFile + '">Files</button> tab keeps the project\'s SQL, docs, screenshots, diagrams, mock-ups and Screen Designer exports.</p>');
     if (lastDec.length) h += "<h3>Latest decisions</h3><ul>" + lastDec.map(function (x) { return "<li><strong>" + esc(fmtDate(x.date)) + "</strong>: " + esc(x.title) + "</li>"; }).join("") + "</ul>";
     B.innerHTML = h;
     B.querySelectorAll("[data-t]").forEach(function (r) { r.addEventListener("click", function () { editTask(p.tasks.filter(function (t) { return t.id === r.getAttribute("data-t"); })[0]); }); });
+    B.querySelectorAll("[data-goto]").forEach(function (b) { b.addEventListener("click", function () { api.tab(b.getAttribute("data-goto")); }); });
   }
   function card(k, v, extra) { return '<div class="card"><div class="k">' + k + '</div><div class="v">' + v + "</div>" + (extra || "") + "</div>"; }
   function statusLabel(s) { var x = TSTAT.filter(function (t) { return t[0] === s; })[0]; return x ? x[1] : s; }
@@ -695,7 +707,7 @@ function mountInner(hooks, __on) {
       '<div class="docs"><textarea id="docMd" spellcheck="true" aria-label="Markdown"></textarea><div class="prev md" id="docPrev"></div></div>';
     var ta = $("docMd");
     function gen() { ta.value = DOCS[docType].build(p, f, R); prev(); }
-    function prev() { $("docPrev").innerHTML = md(ta.value); }
+    function prev() { $("docPrev").innerHTML = md(ta.value); fillImgs(p, $("docPrev")); }
     gen();
     ta.addEventListener("input", prev);
     B.querySelectorAll("[data-doc]").forEach(function (b) { b.addEventListener("click", function () { docType = b.getAttribute("data-doc"); B.querySelectorAll("[data-doc]").forEach(function (x) { x.classList.toggle("on", x === b); }); gen(); }); });
@@ -832,6 +844,114 @@ function mountInner(hooks, __on) {
   }
 
 
+
+  // ---------- Images: screenshots and pictures kept with the project ----------
+  // The files live in IndexedDB (key = entry id); the project keeps a small entry. A file is never changed
+  // once added (renaming only changes the label), so folder / GitHub saves only upload ones that aren't there yet.
+  var diskImg = {}, imgUrl = {}, imgFind = "";
+  var IMG_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp", "image/bmp": "bmp" };
+  function stamp() { var d = new Date(); return today() + " " + String(d.getHours()).padStart(2, "0") + "-" + String(d.getMinutes()).padStart(2, "0") + "-" + String(d.getSeconds()).padStart(2, "0"); }
+  async function imgBlob(p, im) {
+    var b = await getBlob(im.id); if (b) return b;
+    if (dir && dirOK && p.folder) { try { var sub = await dir.getDirectoryHandle(p.folder), idr = await sub.getDirectoryHandle("images"), fh = await idr.getFileHandle(im.file); b = await fh.getFile(); } catch (x) { b = null; } }
+    if (!b && p.ghAt) { try { b = await ghRawBlob(ghPath(p, "images/" + im.file)); } catch (x) { b = null; } }
+    if (b) { b = new Blob([b], { type: im.type || "image/png" }); await putBlob(im.id, b); }
+    return b;
+  }
+  async function ghRawBlob(path) {
+    var c = ghCfg(); if (!c.owner || !c.repo) return null;
+    var r = await fetch("https://api.github.com/repos/" + encodeURIComponent(c.owner) + "/" + encodeURIComponent(c.repo) + "/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=" + encodeURIComponent(c.branch || "main"),
+      { headers: Object.assign({ "Accept": "application/vnd.github.raw", "X-GitHub-Api-Version": "2022-11-28" }, c.token ? { "Authorization": "Bearer " + c.token } : {}), cache: "no-store" });
+    return r.ok ? r.blob() : null;
+  }
+  async function imgSrc(p, im) { if (imgUrl[im.id]) return imgUrl[im.id]; var b = await imgBlob(p, im); if (!b) return ""; imgUrl[im.id] = URL.createObjectURL(b); return imgUrl[im.id]; }
+  // Fill in <img data-pimg="file"> tags (from Markdown) with this project's images
+  function fillImgs(p, root) {
+    (root || document).querySelectorAll("img[data-pimg]").forEach(function (el) {
+      var f = el.getAttribute("data-pimg"), im = (p.images || []).filter(function (x) { return x.file === f; })[0];
+      if (!im) { el.replaceWith(Object.assign(document.createElement("span"), { className: "pimgx", textContent: "[image not in this project: " + f + "]" })); return; }
+      imgSrc(p, im).then(function (u) { if (u) el.src = u; else el.alt = "[" + im.name + ": not in this browser]"; });
+    });
+  }
+  function addImages(p, files) {
+    var list = Array.prototype.filter.call(files, function (f) { return IMG_TYPES[f.type]; }), skipped = files.length - list.length, done = 0, added = [];
+    if (skipped) alert(skipped + " file(s) skipped: only PNG, JPG, GIF, WebP and BMP images can be added.");
+    list.forEach(function (f) {
+      if (f.size > 15 * 1048576) { alert((f.name || "That image") + " is over 15 MB."); if (++done === list.length) finish(); return; }
+      var base = (f.name && !/^image\.\w+$/i.test(f.name) ? f.name.replace(/\.\w+$/, "") : "Screenshot " + stamp());
+      var im = { id: id("i"), name: base, caption: "", type: f.type, size: f.size, added: new Date().toISOString() };
+      im.file = slug(base).slice(0, 60) + "-" + im.id.slice(-4) + "." + IMG_TYPES[f.type];
+      var u = URL.createObjectURL(f), pic = new Image();
+      pic.onload = function () { im.w = pic.naturalWidth; im.h = pic.naturalHeight; store(); };
+      pic.onerror = store; pic.src = u;
+      function store() { imgUrl[im.id] = u; putBlob(im.id, f).then(function () { added.push(im); if (++done === list.length) finish(); }, function () { alert("Couldn't store " + base + " in this browser (storage full?)."); if (++done === list.length) finish(); }); }
+    });
+    function finish() { if (!added.length) return; p.images = p.images || []; Array.prototype.push.apply(p.images, added); touch(p); render(); }
+  }
+  function mdLink(im) { return "![" + (im.caption || im.name).replace(/[\[\]]/g, "") + "](../images/" + im.file + ")"; }
+  function vImages(B, p) {
+    var ims = (p.images || []).slice().reverse();
+    B.innerHTML = '<div class="filters"><button class="primary" id="imUp">Add images</button><input type="file" id="imFile" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" multiple hidden>' +
+      (ims.length ? '<input type="search" id="imFind" placeholder="Search names and captions" value="' + esc(imgFind) + '" style="max-width:260px">' : "") +
+      '<span class="hint">Paste a screenshot with <kbd>Ctrl</kbd>+<kbd>V</kbd> on this tab, or drop image files here. Saved as <code>images/*</code> with the project. Use <em>Copy for Docs</em> to show one in a doc.</span></div>' +
+      (ims.length ? '<div class="imgrid" id="imGrid"></div>' : '<div class="empty imdrop">No images yet. Take a screenshot (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) and press <kbd>Ctrl</kbd>+<kbd>V</kbd> here, or drop image files on this tab.</div>');
+    function eBy(x) { return ims.filter(function (im) { return im.id === x; })[0]; }
+    function draw() {
+      var G = $("imGrid"); if (!G) return;
+      var t = imgFind.toLowerCase(), shown = ims.filter(function (im) { return !t || (im.name + " " + im.caption).toLowerCase().indexOf(t) >= 0; });
+      G.innerHTML = shown.map(function (im) {
+        return '<figure class="imcard"><button type="button" class="imthumb" data-iview="' + im.id + '" aria-label="View ' + esc(im.name) + '"><img alt="' + esc(im.caption || im.name) + '" data-ithumb="' + im.id + '"></button>' +
+          '<figcaption><b>' + esc(im.name) + "</b>" + (im.caption ? "<span>" + esc(im.caption) + "</span>" : "") + '<small class="hint">' + (im.w ? im.w + " × " + im.h + " · " : "") + kb(im.size || 0) + " · " + esc(fmtDate((im.added || "").slice(0, 10))) + "</small></figcaption>" +
+          '<div class="acts"><button data-iview="' + im.id + '">View</button><button data-imd="' + im.id + '" title="Copy a Markdown line that shows this image in a doc">Copy for Docs</button><button data-idl="' + im.id + '">Download</button><button data-idel="' + im.id + '">Remove</button></div></figure>';
+      }).join("") || '<p class="hint" style="padding:8px">No matches.</p>';
+      G.querySelectorAll("[data-ithumb]").forEach(function (el) { imgSrc(p, eBy(el.getAttribute("data-ithumb"))).then(function (u) { if (u) el.src = u; else el.replaceWith(Object.assign(document.createElement("span"), { className: "hint", textContent: "Not in this browser" })); }); });
+      G.querySelectorAll("[data-iview]").forEach(function (b) { b.addEventListener("click", function () { view(b.getAttribute("data-iview")); }); });
+      G.querySelectorAll("[data-imd]").forEach(function (b) { b.addEventListener("click", function () { var im = eBy(b.getAttribute("data-imd")), t2 = mdLink(im); (navigator.clipboard ? navigator.clipboard.writeText(t2) : Promise.reject()).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy for Docs"; }, 1500); }, function () { prompt("Copy this line:", t2); }); }); });
+      G.querySelectorAll("[data-idl]").forEach(function (b) { b.addEventListener("click", async function () { var im = eBy(b.getAttribute("data-idl")), bl = await imgBlob(p, im); if (!bl) { alert("This image isn't in this browser. Connect the project folder or GitHub where it was saved."); return; } var a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = im.file; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); }); });
+      G.querySelectorAll("[data-idel]").forEach(function (b) { b.addEventListener("click", async function () {
+        var im = eBy(b.getAttribute("data-idel"));
+        if (!confirm("Remove \"" + im.name + "\" from this project?" + (dir && dirOK ? " Its file in the project folder is deleted too." : ""))) return;
+        if (dir && dirOK && p.folder) { try { var sub = await dir.getDirectoryHandle(p.folder), idr = await sub.getDirectoryHandle("images"); await idr.removeEntry(im.file); } catch (x) {} }
+        delBlob(im.id); if (imgUrl[im.id]) { URL.revokeObjectURL(imgUrl[im.id]); delete imgUrl[im.id]; }
+        p.images.splice(p.images.indexOf(im), 1); touch(p); render();
+      }); });
+    }
+    // big viewer with next / previous, and the name and caption to edit
+    function view(idv) {
+      var F = $("dlgForm"), i = ims.indexOf(eBy(idv)); $("dlg").classList.add("pp-big", "pv-wide");
+      function show() {
+        var im = ims[i];
+        F.innerHTML = '<h2>' + esc(im.name) + '</h2><div class="imview"><button type="button" class="imnav" id="imPrev" aria-label="Previous image"' + (i ? "" : " disabled") + '>‹</button><div class="imbox"><img id="imBig" alt="' + esc(im.caption || im.name) + '"></div><button type="button" class="imnav" id="imNext" aria-label="Next image"' + (i < ims.length - 1 ? "" : " disabled") + '>›</button></div>' +
+          '<div class="fg" style="margin-top:10px"><div><label for="imName">Name</label><input id="imName" value="' + esc(im.name) + '"></div><div><label for="imCap">Caption</label><input id="imCap" value="' + esc(im.caption) + '" placeholder="What it shows"></div></div>' +
+          '<div class="dlg-acts"><span class="hint">' + (i + 1) + " of " + ims.length + " · images/" + esc(im.file) + '</span><span class="sp"></span><button type="button" id="dCancel" class="primary">Close</button></div>';
+        imgSrc(p, im).then(function (u) { var el = $("imBig"); if (el && u) el.src = u; });
+        function save() { var n = $("imName").value.trim(), c = $("imCap").value.trim(); if ((n && n !== im.name) || c !== im.caption) { im.name = n || im.name; im.caption = c; touch(p); } }
+        $("imName").addEventListener("change", save); $("imCap").addEventListener("change", save);
+        $("imPrev").onclick = function () { save(); if (i > 0) { i--; show(); } };
+        $("imNext").onclick = function () { save(); if (i < ims.length - 1) { i++; show(); } };
+        $("dCancel").onclick = function () { save(); $("dlg").close(); render(); };
+      }
+      F.onkeydown = function (e) { if (e.target.tagName === "INPUT") return; if (e.key === "ArrowLeft" && $("imPrev") && !$("imPrev").disabled) $("imPrev").click(); if (e.key === "ArrowRight" && $("imNext") && !$("imNext").disabled) $("imNext").click(); };
+      show(); $("dlg").showModal();
+      $("dlg").addEventListener("close", function () { F.onkeydown = null; render(); }, { once: true });
+    }
+    $("imUp").addEventListener("click", function () { $("imFile").click(); });
+    $("imFile").addEventListener("change", function () { addImages(p, this.files); this.value = ""; });
+    if ($("imFind")) $("imFind").addEventListener("input", function () { imgFind = this.value; draw(); });
+    B.addEventListener("dragover", function (e) { if (e.dataTransfer && Array.prototype.some.call(e.dataTransfer.items || [], function (it) { return it.kind === "file"; })) { e.preventDefault(); B.classList.add("imover"); } });
+    B.addEventListener("dragleave", function (e) { if (!B.contains(e.relatedTarget)) B.classList.remove("imover"); });
+    B.addEventListener("drop", function (e) { B.classList.remove("imover"); var fl = e.dataTransfer && e.dataTransfer.files; if (fl && fl.length) { e.preventDefault(); addImages(p, fl); } });
+    draw();
+  }
+  // Ctrl+V on the Images tab adds a pasted screenshot (not while typing in a box)
+  __on(document, "paste", function (e) {
+    if (tab !== "images" || !P()) return;
+    var t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    if ($("dlg") && $("dlg").open) return;
+    var files = Array.prototype.map.call((e.clipboardData && e.clipboardData.items) || [], function (it) { return it.kind === "file" ? it.getAsFile() : null; }).filter(Boolean);
+    if (files.length) { e.preventDefault(); addImages(P(), files); }
+  });
+
   // ---------- Docs: Markdown pages kept with the project (execution notes, runbooks, how-tos) ----------
   var selG = null, gSearch = "", diskPg = {}, gView = "split";
   try { gView = localStorage.getItem("bitk.projects.pageview") || "split"; } catch (e) {}
@@ -890,12 +1010,12 @@ function mountInner(hooks, __on) {
       var g = gs.filter(function (x) { return x.id === selG; })[0], E = $("gEd"); if (!g) { E.innerHTML = ""; return; }
       E.innerHTML = '<div class="fg"><div><label>Name</label><input id="gName" value="' + esc(g.name) + '"></div><div><label>File</label><input value="pages/' + esc(pgname(g)) + '.md" readonly title="Name of the file in the project folder / GitHub. It stays the same if you rename the doc, so git history isn\'t broken."></div>' +
         '<div class="full"><label>Tags</label><input id="gTags" value="' + esc(g.tags) + '" placeholder="e.g. execution, LIVE run, handover"></div></div>' +
-        '<div class="qbar"><span class="pgview" role="group" aria-label="View">' + [["edit", "Edit", "Markdown only"], ["split", "Split", "Markdown and preview side by side"], ["read", "Read", "Preview only"]].map(function (v) { return '<button data-view="' + v[0] + '" title="' + v[2] + '" aria-pressed="' + (gView === v[0]) + '" class="' + (gView === v[0] ? "on" : "") + '">' + v[1] + "</button>"; }).join("") + '</span><button id="gCopy">Copy</button><button id="gDl">Download .md</button><button id="gStamp" title="Add today\'s date and time as a new line, for logging each step">Add timestamp</button>' +
+        '<div class="qbar"><span class="pgview" role="group" aria-label="View">' + [["edit", "Edit", "Markdown only"], ["split", "Split", "Markdown and preview side by side"], ["read", "Read", "Preview only"]].map(function (v) { return '<button data-view="' + v[0] + '" title="' + v[2] + '" aria-pressed="' + (gView === v[0]) + '" class="' + (gView === v[0] ? "on" : "") + '">' + v[1] + "</button>"; }).join("") + '</span><button id="gCopy">Copy</button><button id="gDl">Download .md</button><button id="gStamp" title="Add today\'s date and time as a new line, for logging each step">Add timestamp</button>' + ((p.images || []).length ? '<select id="gImg" title="Put one of this project\'s images (Images tab) in the doc"><option value="">Insert image…</option>' + p.images.slice().reverse().map(function (im) { return '<option value="' + im.id + '">' + esc(im.name) + "</option>"; }).join("") + "</select>" : "") + '' +
         '<select id="gHist" title="Earlier versions saved here"><option value="">History (' + (g.hist || []).length + ")</option>" + (g.hist || []).slice().reverse().map(function (h, i) { return '<option value="' + ((g.hist.length - 1) - i) + '">' + esc(h.at.slice(0, 16).replace("T", " ")) + " · " + h.md.length + " chars</option>"; }).join("") + "</select>" +
         '<button id="gDup">Duplicate</button><button id="gDel">Delete</button><span class="saved" id="gSaved">Saved ' + esc((g.updated || "").slice(0, 16).replace("T", " ")) + "</span></div>" +
         '<div class="docs pgdocs v-' + gView + '"><textarea id="gMd" spellcheck="true" aria-label="Markdown" placeholder="# Heading&#10;&#10;Write in Markdown: ## headings, - lists, - [ ] checkboxes, **bold**, `code`, ```sql blocks```">' + esc(g.md) + '</textarea><div class="prev md" id="gPrevBox"></div></div>';
       var ta = $("gMd"), before = g.md;
-      function prev() { if (gView !== "edit") $("gPrevBox").innerHTML = md(ta.value); }
+      function prev() { if (gView !== "edit") { $("gPrevBox").innerHTML = md(ta.value); fillImgs(p, $("gPrevBox")); } }
       prev();
       function changed(field, v) {
         g[field] = v; clearTimeout(saveGT);
@@ -921,6 +1041,11 @@ function mountInner(hooks, __on) {
       $("gStamp").addEventListener("click", function () {
         var d = new Date(), st = "**" + today() + " " + d.toTimeString().slice(0, 5) + "** ", a = ta.selectionStart, v = ta.value;
         var ins = (a > 0 && v[a - 1] !== "\n" ? "\n" : "") + st;
+        ta.value = v.slice(0, a) + ins + v.slice(ta.selectionEnd); ta.focus(); ta.selectionStart = ta.selectionEnd = a + ins.length; changed("md", ta.value); prev();
+      });
+      if ($("gImg")) $("gImg").addEventListener("change", function () {
+        var im = (p.images || []).filter(function (x) { return x.id === this.value; }, this)[0]; this.value = ""; if (!im) return;
+        var a = ta.selectionStart, v = ta.value, ins = (a > 0 && v[a - 1] !== "\n" ? "\n" : "") + mdLink(im) + "\n";
         ta.value = v.slice(0, a) + ins + v.slice(ta.selectionEnd); ta.focus(); ta.selectionStart = ta.selectionEnd = a + ins.length; changed("md", ta.value); prev();
       });
       $("gHist").addEventListener("change", function () {
@@ -1313,6 +1438,16 @@ function mountInner(hooks, __on) {
     if (qs.length) { var sq = await sub.getDirectoryHandle("sql", { create: true }); for (var qi = 0; qi < qs.length; qi++) { var qq = qs[qi]; if (diskSql[qq.id] !== qq.sql) { await writeFile(sq, qfile(qq) + ".sql", qq.sql || ""); diskSql[qq.id] = qq.sql; } } }
     var gs = p.pages || [];
     if (gs.length) { var gd = await sub.getDirectoryHandle("pages", { create: true }); for (var gi = 0; gi < gs.length; gi++) { var gg = gs[gi]; if (diskPg[gg.id] !== gg.md) { await writeFile(gd, pgfile(gg) + ".md", gg.md || ""); diskPg[gg.id] = gg.md; } } }
+    var ims = p.images || [];
+    if (ims.length) {
+      var idr = await sub.getDirectoryHandle("images", { create: true });
+      for (var ii = 0; ii < ims.length; ii++) {
+        var im = ims[ii]; if (diskImg[im.id]) continue;
+        var there = true; try { await idr.getFileHandle(im.file); } catch (x) { there = false; }
+        if (!there) { var bl = await getBlob(im.id); if (!bl) continue; await writeFile(idr, im.file, bl); }
+        diskImg[im.id] = 1;
+      }
+    }
     var pvs = p.previs || [];
     if (pvs.length) {
       var vd = await sub.getDirectoryHandle("previs", { create: true });
@@ -1446,6 +1581,18 @@ function mountInner(hooks, __on) {
   function ghPath(p, file) { var c = ghCfg(), base = (c.path || "projects").replace(/^\/+|\/+$/g, ""); if (!p.folder) p.folder = slug(p.name) + "-" + p.id.slice(-4); return (base ? base + "/" : "") + p.folder + "/" + file; }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   // GitHub sometimes answers 500/502/409 when several commits land close together: wait, re-read the file's sha and try again
+  // Upload a binary file (an image) unless it's already there. Images never change once added.
+  var ghImg = {};
+  function ghKey() { var c = ghCfg(); return c.owner + "/" + c.repo + "@" + (c.branch || "main"); }
+  async function ghPutBlob(path, blob, msg) {
+    var c = ghCfg(), enc = path.split("/").map(encodeURIComponent).join("/"), cur = null;
+    try { cur = await gh("GET", "/contents/" + enc + "?ref=" + encodeURIComponent(c.branch || "main")); } catch (e) { cur = null; }
+    if (cur && cur.sha) return false;
+    var b64s = await new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(",")[1]); }; r.onerror = rej; r.readAsDataURL(blob); });
+    await gh("PUT", "/contents/" + enc, { message: msg, content: b64s, branch: c.branch || "main" });
+    await wait(250);
+    return true;
+  }
   async function ghPut(path, text, msg) {
     var c = ghCfg(), enc = path.split("/").map(encodeURIComponent).join("/"), content = b64(text);
     for (var attempt = 1; ; attempt++) {
@@ -1474,6 +1621,7 @@ function mountInner(hooks, __on) {
         await ghPut(ghPath(p, "README.md"), toMarkdown(p), msg);
         for (var qj = 0; qj < (p.queries || []).length; qj++) { var qx = p.queries[qj]; await ghPut(ghPath(p, "sql/" + qfile(qx) + ".sql"), qx.sql || "", msg); }
         for (var gk = 0; gk < (p.pages || []).length; gk++) { var gx = p.pages[gk]; await ghPut(ghPath(p, "pages/" + pgfile(gx) + ".md"), gx.md || "", msg); }
+        for (var ik = 0; ik < (p.images || []).length; ik++) { var ix = p.images[ik]; if (ghImg[ix.id] === ghKey()) continue; var ib = await getBlob(ix.id); if (ib) { await ghPutBlob(ghPath(p, "images/" + ix.file), ib, msg); ghImg[ix.id] = ghKey(); } }
         for (var vj = 0; vj < (p.previs || []).length; vj++) {
           var vx = p.previs[vj];
           if (vx.kind === "built") { await ghPut(ghPath(p, "previs/" + pvfile(vx) + ".html"), boardHtml(vx.board), msg); await ghPut(ghPath(p, "previs/" + pvfile(vx) + ".previs.json"), JSON.stringify({ bitkPrevis: 1, board: vx.board }, null, 1), msg); }
@@ -1622,8 +1770,10 @@ function mountInner(hooks, __on) {
       head = {
         name: p.name, status: p.status, owner: p.owner || "", due: p.due ? fmtDate(p.due) : "", late: !!(p.due && p.due < today() && p.status !== "Done"),
         gh: p.ghAt ? ghWeb(p) || "" : "",
-        tabs: [["overview", "Overview", ""], ["tasks", "Tasks", openT], ["board", "Board", ""], ["notes", "Notes & decisions", p.notes.length], ["raid", "Risks & issues", openR], ["sql", "SQL", (p.queries || []).length], ["pages", "Docs", (p.pages || []).length], ["diagrams", "Diagrams", (p.diagrams || []).length], ["previs", "Previs", (p.previs || []).length], ["screens", "Screens", (p.screens || []).length], ["docs", "Write-ups", ""]]
-          .map(function (t) { return { id: t[0], name: t[1], n: t[2] === "" ? "" : String(t[2]), on: tab === t[0] }; })
+        tabs: [["overview", "Overview", ""], ["tasks", "Tasks", openT], ["board", "Board", ""], ["notes", "Notes & decisions", p.notes.length], ["raid", "Risks & issues", openR],
+          ["files", "Files", FILE_KINDS.reduce(function (n, k) { return n + fileCount(p, k); }, 0) || ""], ["docs", "Write-ups", ""]]
+          .map(function (t) { return { id: t[0], name: t[1], n: t[2] === "" ? "" : String(t[2]), on: t[0] === "files" ? isFileTab(tab) : tab === t[0] }; }),
+        sub: isFileTab(tab) ? FILE_KINDS.map(function (k) { var c = fileCount(p, k); return { id: k[0], name: k[1], n: String(c), on: tab === k[0], none: !c }; }) : []
       };
     }
     return {
@@ -1640,7 +1790,11 @@ function mountInner(hooks, __on) {
   var api = {
     state: uiState,
     pick: function (pid) { db.cur = pid; save(); render(); },
-    tab: function (t) { tab = t; render(); },
+    tab: function (t) {
+      if (t === "files") t = lastFile;
+      if (isFileTab(t)) { lastFile = t; try { localStorage.setItem("bitk.projects.filetab", t); } catch (e) {} }
+      tab = t; render();
+    },
     editProject: function () { editProject(); },
     newProject: function () { onNew(); },
     importMarkdown: function (txt, into) {

@@ -92,16 +92,24 @@ window.TOOLS = [
     desc: "Draw process maps with swimlanes, decisions and connectors, or build one from a list of steps. Export to SVG, PDF, PNG or Mermaid.",
     tags: ["flowchart", "process", "visio", "diagram", "swimlane", "map"] },
   { cat: "Planning", icon: "PP", name: "Project Planner", path: "tools/project-planner/index.html", svg: "project-planner",
-    desc: "Plan projects with tasks, a Kanban board, notes & decisions, a risks/issues log, SQL, Markdown docs such as execution notes, and screen mock-ups. Import plans from Markdown; save to a folder or GitHub.",
-    tags: ["project", "plan", "tasks", "kanban", "raid", "risks", "issues", "decisions", "github", "uafx", "screen designer", "screens", "docs", "markdown", "execution notes", "runbook", "previs", "mock-up"] },
+    desc: "Plan projects with tasks, a Kanban board, notes & decisions, a risks/issues log, SQL, Markdown docs such as execution notes, screenshots and screen mock-ups. Import plans from Markdown; save to a folder or GitHub.",
+    tags: ["project", "plan", "tasks", "kanban", "raid", "risks", "issues", "decisions", "github", "uafx", "screen designer", "screens", "docs", "markdown", "execution notes", "runbook", "previs", "mock-up", "images", "screenshots"] },
   { cat: "Admin", icon: "PW", name: "Random Password Generator", path: "tools/password/index.html", svg: "password",
     desc: "Easy-to-read word + word + number + symbol passwords (pick colours, animals, tools, vehicles and more), one at a time or in a batch.",
     tags: ["accounts", "password"] }
 ];
 
 // ---- Version and changelog (newest first). Bump BITK_VERSION and add an entry for each release. ----
-window.BITK_VERSION = "2.4.0";
+window.BITK_VERSION = "2.5.0";
 window.CHANGELOG = [
+  { v: "2.5.0", date: "11 Dec 2026", title: "Project images", items: [
+    "New: Images tab in the Project Planner for screenshots. Paste one with Ctrl+V, drop image files or upload them; search, view large with next / previous, name and caption them",
+    "Docs can show the project's images: Insert image in the Docs editor, or Copy for Docs on the Images tab",
+    "Images save with the project as images/* in your folder and on GitHub, and are fetched back from there on another computer",
+    "Project Planner tabs regrouped: SQL, Docs, Images, Diagrams, Previs and Screens now sit under one Files tab with its own row, so the main tabs fit on screen; the Overview lists the project's files with links",
+    "Close (✕) button on pop-up windows, and Esc closes them in every tool",
+    "GitHub settings no longer fill in an owner for you"
+  ] },
   { v: "2.4.0", date: "10 Dec 2026", title: "Previs Builder", items: [
     "New: Previs Builder. Sketch screens before you build them from parts (header, title, steps, tabs, calendar, table, form, buttons, info card, number tiles, list, note, placeholder) in a clean flat look, in Aurora, Antarctica, Galápagos or Aotearoa colours, or a plain wireframe",
     "Boards hold several labelled screens, each with a top strip and 1–3 columns and notes for explaining the route. Drag parts to move them; click the preview to jump to a part",

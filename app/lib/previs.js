@@ -253,14 +253,22 @@ export var SANDBOX = "allow-scripts";
 function db() {
   return new Promise(function (res, rej) {
     try {
-      var rq = indexedDB.open("bitk-previs", 1);
-      rq.onupgradeneeded = function () { rq.result.createObjectStore("html"); };
+      // v1: "html" (previs files). v2 adds "blob" (project images, e.g. screenshots)
+      var rq = indexedDB.open("bitk-previs", 2);
+      rq.onupgradeneeded = function () { var d = rq.result; if (!d.objectStoreNames.contains("html")) d.createObjectStore("html"); if (!d.objectStoreNames.contains("blob")) d.createObjectStore("blob"); };
       rq.onsuccess = function () { res(rq.result); }; rq.onerror = function () { rej(rq.error); };
     } catch (e) { rej(e); }
   });
 }
 export function putHtml(key, html) { return db().then(function (d) { return new Promise(function (res, rej) { var tx = d.transaction("html", "readwrite"); tx.objectStore("html").put(html, key); tx.oncomplete = function () { res(true); }; tx.onerror = function () { rej(tx.error); }; }); }); }
 export function getHtml(key) { return db().then(function (d) { return new Promise(function (res) { var r = d.transaction("html").objectStore("html").get(key); r.onsuccess = function () { res(r.result || null); }; r.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
+function put(store, key, v) { return db().then(function (d) { return new Promise(function (res, rej) { var tx = d.transaction(store, "readwrite"); tx.objectStore(store).put(v, key); tx.oncomplete = function () { res(true); }; tx.onerror = function () { rej(tx.error); }; }); }); }
+function get(store, key) { return db().then(function (d) { return new Promise(function (res) { var r = d.transaction(store).objectStore(store).get(key); r.onsuccess = function () { res(r.result || null); }; r.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
+function del(store, key) { return db().then(function (d) { return new Promise(function (res) { var tx = d.transaction(store, "readwrite"); tx.objectStore(store).delete(key); tx.oncomplete = function () { res(true); }; tx.onerror = function () { res(false); }; }); }).catch(function () { return false; }); }
+// Images (Blobs) for the Project Planner's Images tab
+export function putBlob(key, blob) { return put("blob", key, blob); }
+export function getBlob(key) { return get("blob", key); }
+export function delBlob(key) { return del("blob", key); }
 export function delHtml(key) { return db().then(function (d) { return new Promise(function (res) { var tx = d.transaction("html", "readwrite"); tx.objectStore("html").delete(key); tx.oncomplete = function () { res(true); }; tx.onerror = function () { res(false); }; }); }).catch(function () { return false; }); }
 
 // ---------- builder storage + Project Planner link ----------

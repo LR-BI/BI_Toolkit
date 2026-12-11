@@ -712,3 +712,33 @@ dialog.pp-big.pv-wide { width: 96vw; }
 .dlg-x:hover { background: var(--tint); color: var(--text); }
 .dlg-x:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 dialog.pp-dlg h2 { padding-right: 36px; }
+/* Project Planner Images tab */
+.pp-tool .imgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
+.pp-tool .imcard { margin: 0; border: 1px solid var(--border); background: var(--card); display: flex; flex-direction: column; min-width: 0; }
+.pp-tool .imthumb { display: grid; place-items: center; height: 160px; padding: 0; border: 0; border-bottom: 1px solid var(--border); background: repeating-conic-gradient(var(--panel) 0 25%, var(--bg) 0 50%) 0 0 / 16px 16px; cursor: zoom-in; min-height: 0; overflow: hidden; }
+.pp-tool .imthumb img { max-width: 100%; max-height: 160px; display: block; }
+.pp-tool .imcard figcaption { padding: 8px 10px 4px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0; }
+.pp-tool .imcard figcaption b, .pp-tool .imcard figcaption span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-tool .imcard figcaption span { color: var(--muted); }
+.pp-tool .imcard .acts { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px 10px; margin-top: auto; }
+.pp-tool .imcard .acts button { font-size: 12.5px; padding: 3px 8px; min-height: 0; }
+.pp-tool .imdrop { border: 2px dashed var(--border); }
+.pp-tool.imover, .pp-tool .imover { outline: 3px dashed var(--accent); outline-offset: -3px; }
+.pp-tool kbd, dialog.pp-dlg kbd { font: 12px var(--mono); border: 1px solid var(--border); padding: 0 4px; background: var(--panel); }
+dialog.pp-dlg .imview { display: flex; align-items: center; gap: 8px; }
+dialog.pp-dlg .imbox { flex: 1; min-width: 0; height: 66vh; display: grid; place-items: center; background: repeating-conic-gradient(var(--panel) 0 25%, var(--bg) 0 50%) 0 0 / 16px 16px; border: 1px solid var(--border); overflow: auto; }
+dialog.pp-dlg .imbox img { max-width: 100%; max-height: 66vh; }
+dialog.pp-dlg .imnav { width: 40px; height: 80px; font-size: 26px; padding: 0; min-height: 0; }
+.pp-tool .prev img.pimg, dialog.pp-dlg .prev img.pimg { max-width: 100%; height: auto; border: 1px solid var(--border); display: block; margin: 6px 0; }
+.pp-tool .pimgx { color: var(--muted); font-style: italic; }
+/* Planner: second row of tabs under Files */
+.ember-tool .pp-subtabs { display: flex; flex-wrap: wrap; gap: 0; margin: -1px 0 0; border: 1px solid var(--rule); border-top: 0; background: var(--panel); }
+.ember-tool .pp-subtabs button { border: 0; border-right: 1px solid var(--rule); background: none; color: var(--text); padding: 6px 14px; min-height: 0; font-size: 13.5px; white-space: nowrap; }
+.ember-tool .pp-subtabs button .n { margin-left: 6px; font-size: 11px; opacity: .8; }
+.ember-tool .pp-subtabs button.none { color: var(--muted); }
+.ember-tool .pp-subtabs button:hover { background: var(--bg); }
+.ember-tool .pp-subtabs button.on { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: inset 0 -3px 0 var(--accent); }
+.pp-tool .ovfiles { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.pp-tool .linkish { border: 0; background: none; padding: 0; min-height: 0; color: var(--link); text-decoration: underline; font: inherit; cursor: pointer; }
+@media (max-width: 1300px) { .ember-tool .pp-tabs button { padding: 0 8px; font-size: 13.5px; } .ember-tool .pp-tabs button .n { margin-left: 4px; } }
+@media (max-width: 1180px) { .ember-tool .pp-tabs button { padding: 0 6px; font-size: 13px; } }
